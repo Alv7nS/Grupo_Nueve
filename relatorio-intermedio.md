@@ -166,20 +166,20 @@ Comparação com a proposta inicial.
 
 | Previsto na proposta | Resultado | Motivo / comentário |
 |---|---|---|
-| App Flutter para doar e comprar | [CONFIRMAR] | |
-| Servidor Node.js com REST | [CONFIRMAR] | |
+| App Flutter para doar e comprar | Feito | Ecrãs de login, doações, catálogo com filtros, carrinho, perfil, pontos e área de gestão, ligados à API |
+| Servidor Node.js com REST | Feito | 7 endpoints em arquitetura MVC. Sem token JWT nem proteção das rotas de gestor |
 | Base de dados MySQL | Feito | Mais completa do que o previsto: views, stored procedure, lotes e envio por correio |
-| Câmara para fotografar as peças | [CONFIRMAR] | |
-| QR Code para validar entregas | [CONFIRMAR] | |
-| Mapas e localização | Feito, com OpenStreetMap | Alterámos de Google Maps para OpenStreetMap [PREENCHER: motivo] |
-| Notificações push | [CONFIRMAR] | |
-| Pedidos de compra na BD | [CONFIRMAR] | |
-| Método numérico (Matemática Discreta) | [PREENCHER] | |
-| Testes de usabilidade | [PREENCHER] | |
+| Câmara para fotografar as peças | Não feito | A app usa imagens de exemplo. Demos prioridade ao fluxo principal de doação e catálogo |
+| QR Code para validar entregas | Parcial | Os ecrãs existem, mas o QR e a leitura são simulados |
+| Mapas e localização | Feito, com OpenStreetMap | Alterámos de Google Maps para OpenStreetMap por ser gratuito e não exigir chave de API |
+| Notificações push | Não feito | Existe o ecrã de notificações na app, sem envio real |
+| Pedidos de compra na BD | Não feito | O carrinho existe só na app. O foco foi a doação e a rastreabilidade das peças |
+| Método numérico (Matemática Discreta) | [PREENCHER: qual método e onde é usado] | |
+| Testes de usabilidade | [PREENCHER: quantos utilizadores e resultados] | |
 
-**Trabalho feito a mais ou alterado:** [PREENCHER: ex. lotes com história da peça, envio por correio, histórico de pontos e views na BD.]
+**Trabalho feito a mais ou alterado:** Acrescentámos funcionalidades que não estavam na proposta: lotes de produção com a história de cada peça (rastreabilidade do tecido ao produto), envio de doações por correio, histórico de pontos e views na base de dados. Alterámos os mapas de Google Maps para OpenStreetMap.
 
-**Lições aprendidas:** [PREENCHER: 2 ou 3 frases.]
+**Lições aprendidas:** Aprendemos a organizar o trabalho em módulos (MVC) e a ligar app, servidor e base de dados. Percebemos que é melhor fechar primeiro o fluxo principal e só depois acrescentar funcionalidades extra. Também vimos a importância de definir cedo o contrato da API entre quem faz a app e quem faz o servidor.
 
 ---
 
