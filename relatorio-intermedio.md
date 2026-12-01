@@ -39,7 +39,7 @@ O Nuevé ReWare é uma aplicação móvel e plataforma web de economia circular 
 | QR Code | [por fazer] | |
 | Mockups Figma | Concluídos | https://www.figma.com/proto/wHsidw3Zp5Ly885REkCP52/NuevéReWare?node-id=3-7528 |
 
-**Alterações face à proposta v1:** [PREENCHER: ex. "Nenhuma alteração significativa" ou listar. Se forem significativas, entregar também `g03-proposta-v2.pdf`.]
+**Alterações face à proposta v1:** [A base de dados ficou mais focada na doação: usa a tabela doacao e os perfis doador e gestor. Foram acrescentados o envio por correio, o histórico de pontos e os lotes de produção, para mostrar a história de cada peça. Os mapas usam OpenStreetMap em vez de Google Maps. Não houve alterações significativas às funcionalidades principais.`g03-proposta-v2.pdf`.]
 
 ---
 
@@ -78,9 +78,7 @@ O Nuevé ReWare é uma aplicação móvel e plataforma web de economia circular 
 | **Frustrações** | Fotografias pouco claras; pedidos sem informação sobre o tecido |
 | **Citação** | "Preciso de ver depressa se o tecido serve e dar uma resposta clara ao doador." |
 
-> Nota: as personas são fictícias, de acordo com o briefing (dados não reais). [CONFIRMAR com a colega de Interfaces e Usabilidade se já existem personas e alinhar.]
 
----
 
 ## 3. Casos de utilização e guiões de teste (versão final)
 
