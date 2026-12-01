@@ -37,7 +37,7 @@ O Nuevé ReWare é uma aplicação móvel e plataforma web de economia circular 
 | Base de dados MySQL | [PREENCHER: create.sql e populate.sql executados] | |
 | App Flutter | [PREENCHER: ex. login, submissão de peça, catálogo a consumir a API] | |
 | QR Code | [PREENCHER: gerado / lido / por fazer] | |
-| Mockups Figma | Concluídos (ver proposta v1) | https://www.figma.com/proto/wHsidw3Zp5Ly885REkCP52/NuevéReWare?node-id=3-7528 |
+| Mockups Figma | Concluídos | https://www.figma.com/proto/wHsidw3Zp5Ly885REkCP52/NuevéReWare?node-id=3-7528 |
 
 **Alterações face à proposta v1:** [PREENCHER: ex. "Nenhuma alteração significativa" ou listar. Se forem significativas, entregar também `g03-proposta-v2.pdf`.]
 
