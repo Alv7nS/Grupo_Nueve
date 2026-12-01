@@ -34,9 +34,9 @@ O Nuevé ReWare é uma aplicação móvel e plataforma web de economia circular 
 | Componente | Estado | Notas |
 |---|---|---|
 | Servidor Node.js/Express (REST) | [PREENCHER: ex. endpoints de auth e submissões a funcionar] | |
-| Base de dados MySQL | [PREENCHER: create.sql e populate.sql executados] | |
+| Base de dados MySQL | Concluída | create.sql (10 tabelas, 3 views, 1 stored procedure), populate.sql com dados de exemplo e queries.sql com 19 consultas. |
 | App Flutter | [PREENCHER: ex. login, submissão de peça, catálogo a consumir a API] | Ecrãs de login, doações, catálogo com filtros, carrinho, perfil, pontos, notificações e área de gestão. Os serviços consomem a API. Ainda não usa a câmara (as fotografias são de exemplo). |
-| QR Code | [PREENCHER: gerado / lido / por fazer] | |
+| QR Code | [por fazer] | |
 | Mockups Figma | Concluídos | https://www.figma.com/proto/wHsidw3Zp5Ly885REkCP52/NuevéReWare?node-id=3-7528 |
 
 **Alterações face à proposta v1:** [PREENCHER: ex. "Nenhuma alteração significativa" ou listar. Se forem significativas, entregar também `g03-proposta-v2.pdf`.]
