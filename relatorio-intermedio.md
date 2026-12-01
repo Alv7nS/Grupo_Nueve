@@ -1,49 +1,198 @@
-# Nuevé ReWare — Relatório Intermédio (2.ª Entrega)
+<!--
+3.ª ENTREGA — RELATÓRIO FINAL (prazo: sexta-feira 11.12.2026 às 23:59)
+- Apagar este comentário antes de exportar.
+- Resolver todos os "[PREENCHER" e "[CONFIRMAR".
+- Em cada linha do quadro de contribuições (secção 2), as percentagens somam 100%.
+- Limite de 12 páginas com rosto e bibliografia; os anexos não contam.
+- PDF final: g03-relatorio-final.pdf (Canvas) e o mesmo ficheiro na pasta Documentos do GitHub.
+-->
+
+# Nuevé ReWare — Relatório Final (3.ª Entrega)
 
 **Plataforma Inteligente de Upcycling Têxtil e Comércio de Moda Sustentável**
+
+## 1. Identificação
 
 | | |
 |---|---|
 | **Universidade** | Universidade Europeia — IADE |
 | **Faculdade** | Faculdade de Design, Tecnologia e Comunicação (IADE) |
 | **Curso** | Licenciatura em Engenharia Informática — 3.º Semestre (2026/2027) |
-| **Projeto** | Nuevé ReWare |
-| **Grupo** | G03 — Nuevé |
+| **Projeto** | Nuevé ReWare — Grupo G03 (Nuevé) |
 | **Repositório** | https://github.com/Alv7nS/Grupo_Nueve |
-| **Data de entrega** | 06.11.2026 |
+| **Entrega** | 3.ª entrega — 11.12.2026 |
 
-**Elementos do grupo**
-
-| Nome | N.º de estudante |
+| Elemento do grupo | N.º |
 |---|---|
 | Alvin Alexandre Sacramento Dias dos Santos | 20251280 |
 | Eurica Nelma Brado Costa | 20251534 |
 | Cristiane Idalécia Neto Paciência | 20252623 |
 | Wesley Tiago Simão Chipango | 20251556 |
 
-**Palavras-chave:** Upcycling têxtil, moda sustentável, economia circular, aplicação móvel, Flutter, REST API, QR Code.
+**Palavras-chave:** upcycling têxtil, moda sustentável, economia circular, aplicação móvel, Flutter, REST API, MySQL, QR Code.
 
 ---
 
-## 1. Resumo e estado do projeto
+## 2. Contribuição de cada elemento (%)
 
-O Nuevé ReWare é uma aplicação móvel e plataforma web de economia circular no setor têxtil. O doador submete fotografias e detalhes de peças sem uso. A equipa da marca avalia o potencial de reaproveitamento, o doador entrega a peça num ponto de recolha (validação por QR Code) e os tecidos são transformados em peças novas e exclusivas, vendidas no catálogo da app.
+Cada tarefa soma 100%.
 
-**Estado na 2.ª entrega (protótipo alfa):**
+| Tarefa principal | Alvin | Eurica | Cristiane | Wesley |
+|---|---|---|---|---|
+| Base de dados (ER, create, populate, queries) | 25% | 25% | 25% | 25% |
+| Servidor Node.js e documentação REST | 25% | 25% | 25% | 25% |
+| App Flutter | 25% | 25% | 25% | 25% |
+| Mockups Figma e usabilidade | 25% | 25% | 25% | 25% |
+| Método numérico e estatística (Matemática Discreta) | 25% | 25% | 25% | 25% |
+| Relatórios e memória descritiva | 25% | 25% | 25% | 25% |
+| Testes | 25% | 25% | 25% | 25% |
+| Poster, vídeo e apresentação | 25% | 25% | 25% | 25% |
+| Gestão do projeto (GitHub e GitHub Projects) | 25% | 25% | 25% | 25% |
 
-| Componente | Estado | Notas |
+---
+
+## 3. Descrição da app e problema
+
+O Nuevé ReWare é uma aplicação móvel de economia circular no setor têxtil. O doador submete fotografias e detalhes de uma peça sem uso. A equipa avalia-a, o doador entrega-a num ponto de recolha (ou por correio) e os tecidos recuperados dão origem a peças novas e exclusivas, vendidas no catálogo da app.
+
+**Problema a resolver:**
+1. **Desperdício têxtil:** muita roupa em bom estado ou com tecido aproveitável acaba em aterro por falta de canais simples de reaproveitamento.
+2. **Custo das matérias-primas sustentáveis:** as marcas ecológicas pagam caro por tecidos reciclados ou orgânicos.
+3. **Falta de peças exclusivas e sustentáveis a preços acessíveis:** os consumidores conscientes encontram pouca oferta transparente.
+
+---
+
+## 4. Objetivos e motivação
+
+**Objetivos:**
+- Desenvolver uma app móvel multiplataforma (Flutter/Dart) para doar e comprar vestuário sustentável.
+- Implementar um servidor Node.js com arquitetura REST para gerir utilizadores, doações e catálogo.
+- Modelar uma base de dados relacional em MySQL com artigos, estados das doações e histórico de pontos.
+- Reduzir o custo de matéria-prima através do reaproveitamento de tecidos doados.
+- Cumprir o RGPD no tratamento de dados pessoais.
+
+**Motivação:** aplicar de forma integrada o que aprendemos em Programação de Dispositivos Móveis, Bases de Dados, Redes e Comunicação de Dados, Interfaces e Usabilidade e Matemática Discreta, num produto que promove o consumo sustentável.
+
+---
+
+## 5. Público-alvo
+
+1. **Doadores:** pessoas de todas as idades com roupa sem uso em casa que procuram uma solução ecológica e conveniente.
+2. **Compradores de moda sustentável:** adultos (18–45 anos) que valorizam design único, produção ética e menor impacto ambiental.
+3. **Gestores e artesãos da marca:** equipa que avalia as doações, gere os tecidos recebidos e publica as novas peças.
+
+---
+
+## 6. Pesquisa de mercado
+
+| Aplicação | Pontos fortes | Limitações | Diferencial do Nuevé ReWare |
+|---|---|---|---|
+| Vinted / OLX | Muitos utilizadores; venda direta fácil | Não resolve a roupa estragada nem tem transformação | Aceita peças para desconstrução e cria peças novas |
+| Too Good To Go | Bom modelo de economia circular | Só no setor alimentar | Aplica a lógica de resgate à moda |
+| Humana / contentores têxteis | Recolha em pontos físicos | O doador não sabe o destino da peça | Rastreabilidade: a app mostra as peças criadas com o tecido doado |
+
+---
+
+## 7. Solução implementada
+
+### i. Descrição genérica
+
+A app Flutter comunica por HTTP/JSON com um servidor Node.js/Express, que acede a uma base de dados MySQL. O doador submete peças, acompanha o estado e acumula pontos; o gestor avalia as doações e valida entregas; o catálogo mostra as peças novas e a história do lote de que vieram.
+
+**Funcionalidades:** [CONFIRMAR e atualizar com o estado final: login e registo, doação de peças, acompanhamento de estados, mapa de pontos de recolha, catálogo com filtros, pontos, área de gestão, QR Code, câmara.]
+
+### ii. Enquadramento nas unidades curriculares
+
+| UC | O que foi feito |
+|---|---|
+| Programação de Dispositivos Móveis | App Flutter/Dart com navegação, estado e consumo da API; servidor Node.js em MVC; Git. [CONFIRMAR: câmara, GPS] |
+| Bases de Dados | Modelo ER; `create.sql` (10 tabelas, 3 views, 1 stored procedure, índices); `populate.sql`; `queries.sql` (19 consultas) |
+| Redes e Comunicação de Dados | Arquitetura cliente-servidor; API REST com JSON sobre HTTP. [CONFIRMAR: HTTPS] |
+| Interfaces e Usabilidade | Personas, mockups e design system no Figma. [CONFIRMAR: avaliação heurística e testes de usabilidade] |
+| Matemática Discreta | [PREENCHER: método numérico escolhido, onde é usado na app e análise estatística] |
+
+### iii. Requisitos técnicos finais
+
+| ID | Requisito | Estado final |
 |---|---|---|
-| Servidor Node.js/Express (REST) | [PREENCHER: ex. endpoints de auth e submissões a funcionar] | |
-| Base de dados MySQL | Concluída | create.sql (10 tabelas, 3 views, 1 stored procedure), populate.sql com dados de exemplo e queries.sql com 19 consultas. |
-| App Flutter | [PREENCHER: ex. login, submissão de peça, catálogo a consumir a API] | Ecrãs de login, doações, catálogo com filtros, carrinho, perfil, pontos, notificações e área de gestão. Os serviços consomem a API. Ainda não usa a câmara (as fotografias são de exemplo). |
-| QR Code | [por fazer] | |
-| Mockups Figma | Concluídos | https://www.figma.com/proto/wHsidw3Zp5Ly885REkCP52/NuevéReWare?node-id=3-7528 |
+| RF01 | Registo e autenticação | [CONFIRMAR: login e registo com bcrypt; token JWT?] |
+| RF02 | Captura e envio de imagens pela câmara | [CONFIRMAR: feito / parcial / não feito] |
+| RF03 | Catálogo com filtros | Feito (pesquisa e filtros na app) |
+| RF04 | Gerar e ler QR Codes | [CONFIRMAR: QR real ou simulado] |
+| RF05 | Pontos por doação | Feito (120 pontos ao passar a `entregue`) |
+| RNF01 | API com resposta inferior a 2 s | [PREENCHER: resultado das medições] |
+| RNF02 | RGPD e hash de passwords | Feito (consentimento obrigatório; bcrypt) |
+| RNF03 | Material Design | Feito |
+| RNF04 | Android e iOS | [PREENCHER: dispositivos testados] |
 
-**Alterações face à proposta v1:** [A base de dados ficou mais focada na doação: usa a tabela doacao e os perfis doador e gestor. Foram acrescentados o envio por correio, o histórico de pontos e os lotes de produção, para mostrar a história de cada peça. Os mapas usam OpenStreetMap em vez de Google Maps. Não houve alterações significativas às funcionalidades principais.`g03-proposta-v2.pdf`.]
+### iv. Arquitetura da solução
+
+```
+App Flutter (Dart)  ──HTTP/JSON──►  Servidor Node.js + Express  ──mysql2──►  MySQL
+ models / services / screens         routes / controllers / models           nuevereware
+```
+
+Arquitetura MVC e REST nos dois lados: no servidor, `routes/` (rotas), `controllers/` (validação e resposta) e `models/` (acesso à BD); na app, `models/`, `services/` (cliente da API) e `screens/` (interface).
+
+### v. Tecnologias utilizadas
+
+Figma (design); Flutter/Dart, `http`, `flutter_map` com OpenStreetMap (app); Node.js, Express, mysql2, bcrypt (servidor); MySQL 8 (BD); Git, GitHub e GitHub Projects (gestão).
+
+### vi a xi. Documentação técnica
+
+| Item | Onde está |
+|---|---|
+| Casos de utilização | Anexo B |
+| Diagrama de classes | Anexo C |
+| Modelo ER | Anexo D |
+| Dicionário de Dados | Anexo E |
+| Guia de Dados | Anexo F |
+| Documentação REST | Anexo G e `nuevereware/API_CONTRATO.md` |
+| Manual do utilizador | [PREENCHER: link, ex. `Documentos/manual-utilizador.md`] |
 
 ---
 
-## 2. Personas
+## 8. Planeamento e calendarização final
+
+**Gantt (semanas 1 a 14):** [PREENCHER: Gantt final, com o que foi feito em cada semana.]
+
+**Distribuição de tarefas:** ver o quadro da secção 2.
+
+---
+
+## 9. Auto-avaliação
+
+Comparação com a proposta inicial.
+
+| Previsto na proposta | Resultado | Motivo / comentário |
+|---|---|---|
+| App Flutter para doar e comprar | [CONFIRMAR] | |
+| Servidor Node.js com REST | [CONFIRMAR] | |
+| Base de dados MySQL | Feito | Mais completa do que o previsto: views, stored procedure, lotes e envio por correio |
+| Câmara para fotografar as peças | [CONFIRMAR] | |
+| QR Code para validar entregas | [CONFIRMAR] | |
+| Mapas e localização | Feito, com OpenStreetMap | Alterámos de Google Maps para OpenStreetMap [PREENCHER: motivo] |
+| Notificações push | [CONFIRMAR] | |
+| Pedidos de compra na BD | [CONFIRMAR] | |
+| Método numérico (Matemática Discreta) | [PREENCHER] | |
+| Testes de usabilidade | [PREENCHER] | |
+
+**Trabalho feito a mais ou alterado:** [PREENCHER: ex. lotes com história da peça, envio por correio, histórico de pontos e views na BD.]
+
+**Lições aprendidas:** [PREENCHER: 2 ou 3 frases.]
+
+---
+
+## 10. Bibliografia
+
+- BOCOUP. *Documenting Your API*. https://bocoup.com/blog/documenting-your-api
+- FLUTTER DOCS. *Flutter Documentation*. https://docs.flutter.dev/
+- MYSQL. *MySQL 8.0 Reference Manual*. Oracle, 2026. https://dev.mysql.com/doc/
+- PRESSMAN, Roger S. *Engenharia de Software: Uma Abordagem Profissional*. 8.ª ed. McGraw-Hill, 2016.
+
+---
+
+## Anexo A — Personas
 
 ### Persona 1 — Doador: Marta Oliveira
 
@@ -52,8 +201,8 @@ O Nuevé ReWare é uma aplicação móvel e plataforma web de economia circular 
 | **Idade / Profissão** | 34 anos, gestora de projeto |
 | **Contexto** | Vive em Lisboa, tem roupa em bom estado que já não usa e não gosta de a deitar fora |
 | **Utilização do telemóvel** | Android, usa a app no dia a dia, tira muitas fotografias |
-| **Objetivos** | Dar utilidade à roupa de forma simples; saber o destino final das peças; ganhar descontos |
-| **Frustrações** | Contentores sem transparência; Vinted exige tempo e peças "vendáveis" |
+| **Objetivos** | Dar utilidade à roupa de forma simples; saber o destino final das peças; ganhar pontos |
+| **Frustrações** | Contentores sem transparência; o Vinted exige tempo e peças "vendáveis" |
 | **Citação** | "Quero que a minha roupa tenha uma segunda vida, mas sem perder tempo." |
 
 ### Persona 2 — Comprador: Rui Santos
@@ -72,540 +221,378 @@ O Nuevé ReWare é uma aplicação móvel e plataforma web de economia circular 
 | | |
 |---|---|
 | **Idade / Profissão** | 41 anos, costureira e responsável de produção da marca |
-| **Contexto** | Avalia as submissões, gere o stock de tecidos e publica novas peças |
+| **Contexto** | Avalia as doações, gere os tecidos recebidos e publica novas peças |
 | **Utilização do telemóvel** | Alterna entre telemóvel e computador |
-| **Objetivos** | Triar rapidamente as submissões; ver fotografias com qualidade; manter o inventário organizado |
+| **Objetivos** | Triar rapidamente as doações; ver fotografias com qualidade; manter o catálogo organizado |
 | **Frustrações** | Fotografias pouco claras; pedidos sem informação sobre o tecido |
 | **Citação** | "Preciso de ver depressa se o tecido serve e dar uma resposta clara ao doador." |
 
-
-
-## 3. Casos de utilização e guiões de teste (versão final)
-
-### Caso de Utilização 1 (core): Submissão de peça para doação
-
-- **Ator principal:** Doador
-- **Descrição:** O doador submete fotografias e detalhes de uma peça de roupa para avaliação.
-- **Pré-condição:** Utilizador registado e autenticado.
-- **Guião de teste:**
-  1. O doador abre a app e inicia sessão.
-  2. No ecrã inicial, seleciona "Doar peça".
-  3. A app pede permissão de acesso à câmara; o doador tira 2 a 4 fotografias da peça.
-  4. Preenche o formulário: tipo de peça, composição do tecido, tamanho, género e estado de conservação.
-  5. Carrega em "Submeter".
-  6. A API valida os dados, guarda a submissão com o estado `Pendente_Avaliacao` e devolve confirmação.
-  7. A app mostra a mensagem de sucesso e a submissão aparece em "As minhas doações".
-- **Fluxo alternativo:** se faltarem campos obrigatórios ou fotografias, a app indica o erro e não submete.
-
-### Caso de Utilização 2: Triagem e validação da peça
-
-- **Ator principal:** Gestor / Administrador
-- **Guião:** [COLAR da proposta v1, secção 7 (Caso 2)]
-
-### Caso de Utilização 3: Validação da entrega física via QR Code
-
-- **Ator principal:** Doador e Operador do Ponto de Recolha
-- **Guião:** [COLAR da proposta v1, secção 7 (Caso 3)]
-
-### Caso de Utilização 4 (opcional): Compra de peça no catálogo
-
-- **Ator principal:** Cliente
-- **Guião:**
-  1. O cliente abre o catálogo e aplica filtros (género, tamanho, categoria, preço).
-  2. Seleciona uma peça e consulta o detalhe, incluindo a origem do tecido.
-  3. Adiciona ao carrinho e confirma o pedido.
-  4. A API regista o pedido e a app mostra a confirmação.
+> Os nomes são fictícios. Os dados do projeto não são reais, conforme o briefing.
 
 ---
 
-## 4. Modelo de domínio e diagrama de classes (esboço)
+## Anexo B — Casos de utilização e guiões de teste (versão final)
 
-Diagrama conceptual com foco nas entidades e nas relações entre elas.
+### Caso 1 (core): Doar uma peça
+
+- **Ator:** Doador. **Pré-condição:** sessão iniciada.
+- **Guião:**
+  1. No ecrã inicial, o doador seleciona "Doar peça".
+  2. Escolhe a categoria, o tecido, o estado da peça e acrescenta fotografias e observações.
+  3. Revê o resumo da doação e confirma.
+  4. A app envia `POST /doacoes`; a API grava a doação com o estado `em_avaliacao`.
+  5. A doação aparece em "As minhas doações" com a mensagem "A equipa está a analisar as fotografias."
+- **Fluxo alternativo:** se faltarem categoria, estado da peça ou tecido, a API responde 400 e a app mostra o erro.
+
+### Caso 2: Triagem e aprovação (Gestor)
+
+- **Ator:** Gestor.
+- **Guião:**
+  1. O gestor inicia sessão e abre a área de gestão.
+  2. Consulta as doações em `em_avaliacao` e analisa fotografias e detalhes.
+  3. Se o tecido for adequado, aprova e define a forma de entrega (ponto de recolha ou correio).
+  4. A app envia `PATCH /doacoes/:id/estado` com `aprovada`.
+  5. O doador vê o novo estado e as instruções de entrega (mapa com o ponto de recolha).
+- **Fluxo alternativo:** se o tecido não servir, o gestor recusa e a mensagem de estado explica o motivo.
+
+### Caso 3: Validação da entrega por QR Code
+
+- **Atores:** Doador e Gestor/operador do ponto de recolha.
+- **Guião:**
+  1. O doador entrega a peça no ponto de recolha e abre o QR Code da doação aprovada.
+  2. O gestor lê o código no scanner da app.
+  3. A app envia `PATCH /doacoes/:id/estado` com `entregue`.
+  4. A stored procedure `sp_alterar_estado_doacao` regista a entrega e soma 120 pontos ao doador, numa transação.
+  5. O doador vê a doação como entregue e os pontos no perfil.
+- **Estado:** na versão alfa, o QR e a leitura são simulados (ver secção 1).
+
+### Caso 4: Comprar uma peça do catálogo
+
+- **Ator:** Utilizador.
+- **Guião:** abrir o catálogo → pesquisar e filtrar → abrir o detalhe (com a história do lote) → adicionar ao carrinho → confirmar o pedido.
+
+---
+
+## Anexo C — Diagrama de classes (versão atualizada)
+
+Diagrama conceptual simplificado, com foco nas entidades principais e nas relações entre elas. O detalhe completo está no modelo ER e no dicionário de dados. O diagrama das classes Dart da app (modelos e serviços) está em `nuevereware/docs/diagrama_classes.md`.
 
 ```mermaid
 classDiagram
     class Utilizador {
-        id
         nome
         email
-        perfil
-        pontosTotal
+        tipo
+        pontos
     }
-    class Submissao {
-        id
-        tipoPeca
-        composicao
-        tamanho
-        estadoConservacao
+    class Doacao {
+        categoria
+        tecido
         estado
-        dataSubmissao
-    }
-    class Fotografia {
-        id
-        url
     }
     class PontoRecolha {
-        id
         nome
         morada
-        latitude
-        longitude
-    }
-    class ValidacaoQR {
-        id
-        codigo
-        expiraEm
-        validadoEm
     }
     class Produto {
-        id
         nome
-        categoria
-        genero
-        tamanho
         preco
-        stock
-    }
-    class Pedido {
-        id
-        estado
-        total
-        data
-    }
-    class ItemPedido {
-        quantidade
-        precoUnitario
-    }
-    class MovimentoPontos {
-        id
-        pontos
-        tipo
-        data
-    }
-    class Notificacao {
-        id
-        mensagem
-        lida
     }
 
-    Utilizador "1" --> "0..*" Submissao : submete (doador)
-    Utilizador "1" --> "0..*" Submissao : avalia (gestor)
-    Submissao "1" *-- "1..*" Fotografia : contém
-    Submissao "0..*" --> "0..1" PontoRecolha : entrega em
-    Submissao "1" --> "0..1" ValidacaoQR : validada por
-    Utilizador "1" --> "0..*" ValidacaoQR : lê (operador)
-    Produto "0..*" --> "0..*" Submissao : origem do tecido
-    Utilizador "1" --> "0..*" Pedido : faz (cliente)
-    Pedido "1" *-- "1..*" ItemPedido : inclui
-    ItemPedido "0..*" --> "1" Produto : refere
-    Utilizador "1" --> "0..*" MovimentoPontos : acumula
-    Submissao "1" --> "0..*" MovimentoPontos : origina
-    Utilizador "1" --> "0..*" Notificacao : recebe
+    Utilizador "1" --> "0..*" Doacao : submete
+    Doacao "0..*" --> "0..1" PontoRecolha : entregue em
+    Produto "0..*" --> "0..*" Doacao : feito com tecido de
 ```
 
-**Estados de uma Submissão:** `Pendente_Avaliacao` → `Aprovado` → `Entregue` → `Processado`. Alternativa: `Pendente_Avaliacao` → `Rejeitado`.
-
-> [CONFIRMAR com o colega de BD/Backend se as entidades coincidem com o que está implementado.]
+**Estados de uma doação:** `em_avaliacao` → `aprovada` → `entregue`; ou `em_avaliacao` → `recusada`.
 
 ---
 
-## 5. Modelo Entidade-Relação
+## Anexo D — Modelo Entidade-Relação
 
 ```mermaid
 erDiagram
-    UTILIZADOR ||--o{ SUBMISSAO : "submete"
-    UTILIZADOR ||--o{ SUBMISSAO : "avalia"
-    SUBMISSAO ||--|{ FOTOGRAFIA : "tem"
-    PONTO_RECOLHA ||--o{ SUBMISSAO : "recebe"
-    SUBMISSAO ||--o| VALIDACAO_QR : "gera"
-    UTILIZADOR ||--o{ VALIDACAO_QR : "valida"
-    PRODUTO }o--o{ SUBMISSAO : "PRODUTO_ORIGEM"
-    UTILIZADOR ||--o{ PEDIDO : "faz"
-    PEDIDO ||--|{ ITEM_PEDIDO : "inclui"
-    PRODUTO ||--o{ ITEM_PEDIDO : "referido em"
-    UTILIZADOR ||--o{ MOVIMENTO_PONTOS : "acumula"
-    SUBMISSAO ||--o{ MOVIMENTO_PONTOS : "origina"
-    UTILIZADOR ||--o{ NOTIFICACAO : "recebe"
+    UTILIZADOR ||--o{ DOACAO : "submete"
+    UTILIZADOR ||--o{ ENTRADA_PONTOS : "acumula"
+    PONTO_RECOLHA |o--o{ DOACAO : "recebe"
+    DOACAO ||--o{ FOTOGRAFIA : "tem"
+    DOACAO ||--o| ENVIO_CORREIO : "enviada por"
+    DOACAO |o--o{ ENTRADA_PONTOS : "origina"
+    LOTE ||--|{ LOTE_ETAPA : "tem"
+    LOTE ||--o{ PRODUTO : "agrupa"
+    PRODUTO ||--o{ PRODUTO_DOACAO : "usa"
+    DOACAO ||--o{ PRODUTO_DOACAO : "origina"
 ```
 
 ---
 
-## 6. Dicionário de Dados (1.ª versão)
+## Anexo E — Dicionário de Dados (versão atualizada)
 
-Legenda: **PK** chave primária · **FK** chave estrangeira · **NN** not null · **UQ** único.
+Base de dados `nuevereware` (MySQL 8, utf8mb4). **PK** chave primária · **FK** chave estrangeira · **UQ** único · **NN** não nulo.
 
-### 6.1 `utilizador`
+### `utilizador`
 
-| Atributo | Tipo | Chave | Nulo | Descrição |
+| Atributo | Tipo | Restrições | Descrição |
+|---|---|---|---|
+| id | INT AUTO_INCREMENT | PK | Identificador |
+| nome | VARCHAR(100) | NN | Nome |
+| email | VARCHAR(150) | NN, UQ | E-mail de acesso |
+| password_hash | VARCHAR(255) | NN | Hash bcrypt da palavra-passe |
+| tipo | ENUM('doador','gestor') | NN, default 'doador' | Perfil |
+| pontos | INT | NN, default 0, ≥ 0 | Pontos acumulados |
+| consentimento_rgpd | BOOLEAN | NN, default FALSE | Consentimento RGPD |
+| criado_em | TIMESTAMP | NN, default agora | Data de registo |
+
+### `ponto_recolha`
+
+| Atributo | Tipo | Restrições | Descrição |
+|---|---|---|---|
+| id | INT AUTO_INCREMENT | PK | Identificador |
+| nome | VARCHAR(100) | NN | Nome do ponto |
+| morada | VARCHAR(200) | NN | Morada |
+| codigo_postal | VARCHAR(20) | NN | Código postal e localidade |
+| horario | VARCHAR(100) | | Horário |
+| latitude / longitude | DECIMAL(9,6) | NN | Coordenadas para o mapa |
+| como_chegar | VARCHAR(255) | | Indicações de acesso |
+| contacto | VARCHAR(30) | | Telefone |
+
+### `doacao`
+
+| Atributo | Tipo | Restrições | Descrição |
+|---|---|---|---|
+| id | INT AUTO_INCREMENT | PK | Identificador |
+| utilizador_id | INT | NN, FK → utilizador (CASCADE) | Doador |
+| ponto_recolha_id | INT | FK → ponto_recolha (SET NULL) | Ponto de entrega, se escolhido |
+| categoria | VARCHAR(50) | NN | Ex.: Camisa, Calças |
+| estado_peca | VARCHAR(100) | NN | Estado declarado da peça |
+| tecido | VARCHAR(50) | NN | Ex.: Algodão, Ganga |
+| composicao | VARCHAR(100) | | Ex.: 100% algodão |
+| observacoes | TEXT | | Notas do doador |
+| peso_kg | DECIMAL(5,2) | NN, default 0.50, > 0 | Peso estimado |
+| estado | ENUM('em_avaliacao','aprovada','recusada','entregue') | NN, default 'em_avaliacao' | Estado da doação |
+| mensagem_estado | VARCHAR(255) | | Mensagem mostrada ao doador |
+| data_submissao | DATETIME | NN, default agora | Data de submissão |
+| nome_peca | VARCHAR(150) | Coluna gerada | `categoria` + " de " + `tecido` em minúsculas |
+
+### `fotografia`
+
+| Atributo | Tipo | Restrições | Descrição |
+|---|---|---|---|
+| id | INT AUTO_INCREMENT | PK | Identificador |
+| doacao_id | INT | NN, FK → doacao (CASCADE) | Doação |
+| url | VARCHAR(255) | NN | Caminho ou URL da imagem |
+
+### `envio_correio`
+
+| Atributo | Tipo | Restrições | Descrição |
+|---|---|---|---|
+| id | INT AUTO_INCREMENT | PK | Identificador |
+| doacao_id | INT | NN, UQ, FK → doacao (CASCADE) | Doação enviada por correio |
+| morada | VARCHAR(200) | NN | Morada de recolha |
+| codigo_postal | VARCHAR(20) | NN | Código postal |
+| valor_orcamento | DECIMAL(8,2) | NN, ≥ 0 | Custo estimado do envio |
+
+### `entrada_pontos`
+
+| Atributo | Tipo | Restrições | Descrição |
+|---|---|---|---|
+| id | INT AUTO_INCREMENT | PK | Identificador |
+| utilizador_id | INT | NN, FK → utilizador (CASCADE) | Titular |
+| doacao_id | INT | FK → doacao (SET NULL) | Doação que originou os pontos |
+| descricao | VARCHAR(200) | NN | Ex.: "Doação entregue" |
+| quantidade | INT | NN | Pontos do movimento |
+| criado_em | TIMESTAMP | NN, default agora | Data |
+
+### `lote` e `lote_etapa`
+
+| Tabela | Atributo | Tipo | Restrições | Descrição |
 |---|---|---|---|---|
-| id_utilizador | INT AUTO_INCREMENT | PK | NN | Identificador |
-| nome | VARCHAR(100) | | NN | Nome completo |
-| email | VARCHAR(150) | UQ | NN | Email de autenticação |
-| password_hash | VARCHAR(255) | | NN | Hash seguro da palavra-passe (ex. bcrypt) |
-| telemovel | VARCHAR(20) | | Sim | Contacto |
-| perfil | ENUM('Doador','Cliente','Administrador','Operador') | | NN | Tipo de utilizador |
-| pontos_total | INT DEFAULT 0 | | NN | Pontos acumulados (≥ 0) |
-| consentimento_rgpd | BOOLEAN | | NN | Consentimento de tratamento de dados |
-| data_registo | DATETIME | | NN | Data de criação da conta |
+| lote | id | INT AUTO_INCREMENT | PK | Identificador |
+| lote | nome | VARCHAR(100) | NN | Ex.: "Lote Ganga" |
+| lote | criado_em | TIMESTAMP | NN | Data de criação |
+| lote_etapa | id | INT AUTO_INCREMENT | PK | Identificador |
+| lote_etapa | lote_id | INT | NN, FK → lote (CASCADE), UQ com `ordem` | Lote |
+| lote_etapa | ordem | INT | NN | Posição na história |
+| lote_etapa | descricao | VARCHAR(200) | NN | Ex.: "Desconstrução e higienização" |
 
-### 6.2 `ponto_recolha`
+### `produto`
 
-| Atributo | Tipo | Chave | Nulo | Descrição |
-|---|---|---|---|---|
-| id_ponto | INT AUTO_INCREMENT | PK | NN | Identificador |
-| nome | VARCHAR(100) | | NN | Nome do parceiro |
-| morada | VARCHAR(200) | | NN | Morada |
-| latitude | DECIMAL(9,6) | | NN | Coordenada GPS |
-| longitude | DECIMAL(9,6) | | NN | Coordenada GPS |
-| horario | VARCHAR(100) | | Sim | Horário de funcionamento |
-| ativo | BOOLEAN DEFAULT TRUE | | NN | Se aceita entregas |
+| Atributo | Tipo | Restrições | Descrição |
+|---|---|---|---|
+| id | INT AUTO_INCREMENT | PK | Identificador |
+| lote_id | INT | NN, FK → lote | Lote de origem |
+| nome | VARCHAR(100) | NN | Nome |
+| genero | VARCHAR(20) | NN | Feminino, Masculino ou Unissexo |
+| categoria | VARCHAR(50) | NN | Ex.: Camisas, Acessórios |
+| tecido | VARCHAR(50) | NN | Tecido principal |
+| tamanho | VARCHAR(10) | NN | Tamanho (U = único) |
+| preco | DECIMAL(8,2) | NN, ≥ 0 | Preço |
+| descricao | TEXT | | Descrição |
+| composicao | VARCHAR(100) | | Composição |
+| imagem | VARCHAR(255) | | Caminho ou URL da imagem |
 
-### 6.3 `submissao`
+### `produto_doacao` (rastreabilidade)
 
-| Atributo | Tipo | Chave | Nulo | Descrição |
-|---|---|---|---|---|
-| id_submissao | INT AUTO_INCREMENT | PK | NN | Identificador |
-| id_doador | INT | FK → utilizador | NN | Quem submete |
-| id_gestor | INT | FK → utilizador | Sim | Quem avaliou |
-| id_ponto | INT | FK → ponto_recolha | Sim | Ponto de entrega (definido na aprovação) |
-| tipo_peca | VARCHAR(50) | | NN | Ex.: camisa, calças, casaco |
-| composicao | VARCHAR(100) | | Sim | Ex.: 100% algodão |
-| tamanho | VARCHAR(10) | | Sim | Tamanho |
-| genero | ENUM('Masculino','Feminino','Unissexo') | | NN | Género da peça |
-| estado_conservacao | ENUM('Bom','Razoavel','Desgastado') | | NN | Estado declarado |
-| descricao | TEXT | | Sim | Observações |
-| estado | ENUM('Pendente_Avaliacao','Aprovado','Rejeitado','Entregue','Processado') | | NN | Estado no fluxo |
-| motivo_rejeicao | VARCHAR(255) | | Sim | Preenchido se rejeitada |
-| data_submissao | DATETIME | | NN | Data de criação |
-| data_avaliacao | DATETIME | | Sim | Data da decisão |
+| Atributo | Tipo | Restrições | Descrição |
+|---|---|---|---|
+| produto_id | INT | PK, FK → produto (CASCADE) | Produto novo |
+| doacao_id | INT | PK, FK → doacao (CASCADE) | Doação de onde veio o tecido |
 
-### 6.4 `fotografia`
+### Objetos adicionais
 
-| Atributo | Tipo | Chave | Nulo | Descrição |
-|---|---|---|---|---|
-| id_fotografia | INT AUTO_INCREMENT | PK | NN | Identificador |
-| id_submissao | INT | FK → submissao | NN | Submissão associada |
-| url | VARCHAR(255) | | NN | Caminho/URL da imagem |
-| ordem | TINYINT | | NN | Ordem de apresentação |
-
-### 6.5 `validacao_qr`
-
-| Atributo | Tipo | Chave | Nulo | Descrição |
-|---|---|---|---|---|
-| id_validacao | INT AUTO_INCREMENT | PK | NN | Identificador |
-| id_submissao | INT | FK → submissao, UQ | NN | Submissão validada |
-| codigo | VARCHAR(100) | UQ | NN | Código único do QR |
-| gerado_em | DATETIME | | NN | Momento de geração |
-| expira_em | DATETIME | | NN | Validade do código |
-| validado_em | DATETIME | | Sim | Momento da leitura |
-| id_operador | INT | FK → utilizador | Sim | Operador que leu o código |
-
-### 6.6 `produto`
-
-| Atributo | Tipo | Chave | Nulo | Descrição |
-|---|---|---|---|---|
-| id_produto | INT AUTO_INCREMENT | PK | NN | Identificador |
-| nome | VARCHAR(100) | | NN | Nome da peça |
-| descricao | TEXT | | Sim | Descrição |
-| categoria | VARCHAR(50) | | NN | Ex.: camisas, casacos |
-| genero | ENUM('Masculino','Feminino','Unissexo') | | NN | Género |
-| tamanho | VARCHAR(10) | | NN | Tamanho |
-| preco | DECIMAL(8,2) | | NN | Preço (> 0) |
-| stock | INT | | NN | Unidades disponíveis (≥ 0) |
-| imagem_url | VARCHAR(255) | | Sim | Imagem do produto |
-| ativo | BOOLEAN DEFAULT TRUE | | NN | Visível no catálogo |
-
-### 6.7 `produto_origem` (rastreabilidade)
-
-| Atributo | Tipo | Chave | Nulo | Descrição |
-|---|---|---|---|---|
-| id_produto | INT | PK, FK → produto | NN | Produto criado |
-| id_submissao | INT | PK, FK → submissao | NN | Peça doada que deu origem ao tecido |
-
-### 6.8 `pedido`
-
-| Atributo | Tipo | Chave | Nulo | Descrição |
-|---|---|---|---|---|
-| id_pedido | INT AUTO_INCREMENT | PK | NN | Identificador |
-| id_cliente | INT | FK → utilizador | NN | Cliente |
-| estado | ENUM('Pendente','Pago','Enviado','Concluido','Cancelado') | | NN | Estado do pedido |
-| total | DECIMAL(10,2) | | NN | Valor total |
-| desconto_pontos | DECIMAL(8,2) DEFAULT 0 | | NN | Desconto aplicado por pontos |
-| data_pedido | DATETIME | | NN | Data |
-
-### 6.9 `item_pedido`
-
-| Atributo | Tipo | Chave | Nulo | Descrição |
-|---|---|---|---|---|
-| id_pedido | INT | PK, FK → pedido | NN | Pedido |
-| id_produto | INT | PK, FK → produto | NN | Produto |
-| quantidade | INT | | NN | Quantidade (> 0) |
-| preco_unitario | DECIMAL(8,2) | | NN | Preço no momento da compra |
-
-### 6.10 `movimento_pontos`
-
-| Atributo | Tipo | Chave | Nulo | Descrição |
-|---|---|---|---|---|
-| id_movimento | INT AUTO_INCREMENT | PK | NN | Identificador |
-| id_utilizador | INT | FK → utilizador | NN | Titular dos pontos |
-| id_submissao | INT | FK → submissao | Sim | Doação que originou os pontos |
-| pontos | INT | | NN | Positivo (ganho) ou negativo (gasto) |
-| tipo | ENUM('Doacao','Resgate','Ajuste') | | NN | Motivo |
-| data_movimento | DATETIME | | NN | Data |
-
-### 6.11 `notificacao`
-
-| Atributo | Tipo | Chave | Nulo | Descrição |
-|---|---|---|---|---|
-| id_notificacao | INT AUTO_INCREMENT | PK | NN | Identificador |
-| id_utilizador | INT | FK → utilizador | NN | Destinatário |
-| mensagem | VARCHAR(255) | | NN | Texto |
-| lida | BOOLEAN DEFAULT FALSE | | NN | Estado de leitura |
-| data_envio | DATETIME | | NN | Data |
-
-> [CONFIRMAR: nomes de tabelas, tipos e restrições têm de ser iguais aos do `create.sql`. Se a BD já foi criada, ajustar este dicionário ao que existe.]
-
----
-
-## 7. Guia de Dados (esboço da BD exemplo)
-
-Os dados de exemplo são fictícios e simulam situações reais de utilização.
-
-| Tabela | N.º de registos (alvo) | Descrição dos dados de exemplo |
+| Objeto | Tipo | Função |
 |---|---|---|
-| utilizador | [PREENCHER: ~12] | 5 doadores, 4 clientes, 2 gestores, 1 operador |
-| ponto_recolha | [PREENCHER: ~5] | Pontos em Lisboa e arredores, com coordenadas |
-| submissao | [PREENCHER: ~30] | Distribuídas por todos os estados, de vários doadores |
-| fotografia | [PREENCHER: ~60] | 2 por submissão |
-| validacao_qr | [PREENCHER: ~10] | Códigos validados, pendentes e expirados |
-| produto | [PREENCHER: ~20] | Masculino/feminino, várias categorias e tamanhos |
-| produto_origem | [PREENCHER: ~20] | Ligação produto ↔ peças doadas |
-| pedido / item_pedido | [PREENCHER: ~15 / ~25] | Pedidos em vários estados |
-| movimento_pontos | [PREENCHER: ~25] | Ganhos por doação e resgates |
-| notificacao | [PREENCHER: ~30] | Aprovação, rejeição, entrega validada |
-
-**Situações simuladas:** doador com várias doações; submissão rejeitada com motivo; QR expirado; produto criado a partir de duas peças doadas; cliente que usa pontos como desconto. [CONFIRMAR com `populate.sql`.]
+| `vw_utilizador_resumo` | View | Utilizador com total de doações e kg recuperados (resposta do login) |
+| `vw_doacoes_detalhe` | View | Doações com dados do doador, ponto de recolha e se foi por correio |
+| `vw_ranking_pontos` | View | Ranking de doadores por pontos |
+| `sp_alterar_estado_doacao` | Stored procedure | Altera o estado da doação; ao passar a `entregue`, regista 120 pontos e atualiza o saldo, numa transação |
+| `idx_doacao_estado`, `idx_doacao_utilizador`, `idx_pontos_utilizador` | Índices | Acelerar listagens por estado e por utilizador |
 
 ---
 
-## 8. Documentação REST (1.ª versão)
+## Anexo F — Guia de Dados (versão atualizada)
+
+Dados fictícios, em `SQL/populate.sql`. Palavra-passe de exemplo de todos os utilizadores: `password123`.
+
+| Tabela | Registos | Conteúdo |
+|---|---|---|
+| utilizador | 5 | 4 doadores (Hélio José, Maria Silva, Rui Santos, Inês Carvalho) e 1 gestor |
+| ponto_recolha | 4 | Alcântara, Queluz, Sintra e Oeiras, com coordenadas e horários |
+| doacao | 10 | 3 `em_avaliacao`, 2 `aprovada`, 1 `recusada`, 4 `entregue` |
+| fotografia | 13 | 1 a 2 fotografias por doação |
+| envio_correio | 1 | Doação 7, enviada por correio (3,95 €) |
+| entrada_pontos | 9 | Bónus de boas-vindas, 4 doações entregues (120 pontos cada) e 1 desafio mensal |
+| lote / lote_etapa | 4 / 12 | Camisas, Ganga, Linho e Lã, com 3 etapas cada |
+| produto | 6 | Camisa, tote bag, bolsa, camisola, gorro e casaco |
+| produto_doacao | 5 | Liga produtos às doações de origem |
+
+**Situações simuladas:** doador com várias doações em estados diferentes; doação recusada com motivo; entrega por correio; produto feito com tecido de uma doação concreta; pontos coerentes com o histórico de movimentos.
+
+**Queries** (`SQL/queries.sql`, 19 consultas): distribuição por estado com percentagem, ranking de doadores, `HAVING`, subqueries (incluindo correlacionadas e `NOT EXISTS`), `LEFT JOIN ... IS NULL`, `GROUP_CONCAT` para a história do lote, `CASE`, `UNION ALL`, evolução mensal, verificação de integridade dos pontos e uso das views.
+
+---
+
+## Anexo G — Documentação REST (versão atualizada)
 
 Formato baseado em https://bocoup.com/blog/documenting-your-api.
-**URL base:** `http://localhost:3000/api` [CONFIRMAR porta e prefixo]
-**Formato:** JSON. **Autenticação:** `Authorization: Bearer <token>` (exceto registo e login).
+**URL base:** `http://localhost:3000` (emulador Android: `http://10.0.2.2:3000`). **Formato:** JSON, UTF-8. **Erros:** código HTTP adequado e `{ "erro": "mensagem" }`.
 
-### Resumo dos endpoints
+| Método | URL | Descrição |
+|---|---|---|
+| POST | `/auth/login` | Iniciar sessão |
+| POST | `/utilizadores` | Criar conta |
+| GET | `/doacoes?utilizador=:id` | Listar doações de um utilizador |
+| POST | `/doacoes` | Submeter doação |
+| PATCH | `/doacoes/:id/estado` | Alterar estado da doação |
+| GET | `/produtos` | Catálogo |
+| GET | `/pontos-recolha` | Pontos de recolha |
 
-| Método | URL | Descrição | Perfil |
-|---|---|---|---|
-| POST | `/auth/register` | Registar utilizador | Público |
-| POST | `/auth/login` | Autenticar | Público |
-| POST | `/submissoes` | Criar submissão de peça | Doador |
-| GET | `/submissoes` | Listar (as minhas ou, para gestor, todas/por estado) | Doador, Admin |
-| GET | `/submissoes/:id` | Detalhe de uma submissão | Doador, Admin |
-| PUT | `/submissoes/:id/aprovar` | Aprovar peça | Admin |
-| PUT | `/submissoes/:id/rejeitar` | Rejeitar peça | Admin |
-| POST | `/submissoes/:id/qr` | Gerar QR Code da entrega | Doador |
-| POST | `/validacoes/qr` | Validar QR Code lido | Operador |
-| GET | `/produtos` | Catálogo com filtros | Público |
-| GET | `/produtos/:id` | Detalhe de produto | Público |
-| POST | `/pedidos` | Criar pedido | Cliente |
-| GET | `/pedidos` | Listar os meus pedidos | Cliente |
-| GET | `/utilizadores/me/pontos` | Saldo e movimentos de pontos | Doador |
-| GET | `/pontos-recolha` | Listar pontos de recolha | Autenticado |
-| GET | `/notificacoes` | Listar notificações | Autenticado |
-
-### 8.1 Login
+### 8.1 Iniciar sessão
 
 **POST** `/auth/login`
 
-* **Data Params (JSON):** `email` (string, obrigatório), `password` (string, obrigatório)
-* **Success Response:**
-  * **Code:** 200
-  * **Content:**
-    ```json
-    { "token": "eyJhbGciOi...", "utilizador": { "id": 1, "nome": "Marta Oliveira", "perfil": "Doador" } }
-    ```
-* **Error Response:**
-  * **Code:** 401 · **Content:** `{ "erro": "Credenciais inválidas" }`
-  * **Code:** 400 · **Content:** `{ "erro": "Email e password são obrigatórios" }`
+* **Data Params:** `email` (obrigatório), `password` (obrigatório)
+* **Success Response:** Code 200
+  ```json
+  { "utilizador": { "id": 1, "nome": "Hélio José", "email": "helio.jose@exemplo.pt",
+                    "tipo": "doador", "pontos": 320, "total_doacoes": 4, "kg_recuperados": 2.6 } }
+  ```
+* **Error Response:** 401 `{ "erro": "E-mail ou palavra-passe incorretos." }` · 400 `{ "erro": "Preencha o e-mail e a palavra-passe." }`
 * **Sample Call:**
   ```bash
-  curl -X POST http://localhost:3000/api/auth/login \
-    -H "Content-Type: application/json" \
-    -d '{"email":"marta@exemplo.pt","password":"Teste123!"}'
+  curl -X POST http://localhost:3000/auth/login -H "Content-Type: application/json" \
+       -d '{"email":"helio.jose@exemplo.pt","password":"password123"}'
   ```
-* **Notes:** a password é comparada com o hash guardado (RNF02).
+* **Notes:** a palavra-passe é verificada com bcrypt; nunca se devolve a password nem o hash.
 
-### 8.2 Registo
+### 8.2 Criar conta
 
-**POST** `/auth/register`
+**POST** `/utilizadores`
 
-* **Data Params (JSON):** `nome`, `email`, `password`, `perfil` (`Doador` ou `Cliente`), `consentimento_rgpd` (true)
-* **Success Response:** Code 201 · `{ "id": 12, "nome": "Rui Santos", "perfil": "Cliente" }`
-* **Error Response:**
-  * Code 409 · `{ "erro": "Email já registado" }`
-  * Code 400 · `{ "erro": "Consentimento RGPD obrigatório" }`
+* **Data Params:** `nome`, `email` (válido), `password` (mínimo 6 caracteres), `consentimento_rgpd` (tem de ser `true`)
+* **Success Response:** Code 201, mesmo formato do login (com `pontos: 0`)
+* **Error Response:** 409 e-mail já registado · 400 dados inválidos ou sem consentimento RGPD
 * **Sample Call:**
   ```bash
-  curl -X POST http://localhost:3000/api/auth/register \
-    -H "Content-Type: application/json" \
-    -d '{"nome":"Rui Santos","email":"rui@exemplo.pt","password":"Teste123!","perfil":"Cliente","consentimento_rgpd":true}'
+  curl -X POST http://localhost:3000/utilizadores -H "Content-Type: application/json" \
+       -d '{"nome":"Maria Silva","email":"maria@exemplo.pt","password":"password123","consentimento_rgpd":true}'
   ```
 
-### 8.3 Criar submissão
+### 8.3 Listar doações de um utilizador
 
-**POST** `/submissoes` (Doador autenticado)
+**GET** `/doacoes?utilizador=:id`
 
-* **Data Params (multipart/form-data):** `tipo_peca`, `genero`, `estado_conservacao` (obrigatórios); `composicao`, `tamanho`, `descricao` (opcionais); `fotografias` (1 a 4 ficheiros JPEG/PNG)
-* **Success Response:**
-  * **Code:** 201
-  * **Content:**
-    ```json
-    { "id_submissao": 31, "estado": "Pendente_Avaliacao", "fotografias": 3 }
-    ```
-* **Error Response:**
-  * Code 400 · `{ "erro": "Pelo menos uma fotografia é obrigatória" }`
-  * Code 401 · `{ "erro": "Não autenticado" }`
+* **URL Params:** `utilizador` (inteiro positivo, obrigatório)
+* **Success Response:** Code 200
+  ```json
+  { "doacoes": [ { "id": 1, "nome_peca": "Camisa de algodão", "categoria": "Camisa",
+                   "estado_peca": "Danificada, com tecido aproveitável", "tecido": "Algodão",
+                   "composicao": "100% algodão", "observacoes": "Rasgo na manga direita.",
+                   "estado": "em_avaliacao", "mensagem_estado": "A equipa está a analisar as fotografias.",
+                   "data_submissao": "2026-09-12T14:20:00.000Z",
+                   "doador_nome": "Hélio José", "doador_email": "helio.jose@exemplo.pt",
+                   "fotografias": ["assets/images/donations/camisa_rasgo.jpg"] } ] }
+  ```
+* **Error Response:** 400 `{ "erro": "Indique o utilizador (ex.: /doacoes?utilizador=1)." }`
+* **Sample Call:** `curl "http://localhost:3000/doacoes?utilizador=1"`
+* **Notes:** ordenadas da mais recente para a mais antiga.
+
+### 8.4 Submeter doação
+
+**POST** `/doacoes`
+
+* **Data Params:** `utilizador_id`, `categoria`, `estado_peca`, `tecido` (obrigatórios); `composicao`, `observacoes`, `fotografias` (lista de caminhos/URLs) opcionais
+* **Success Response:** Code 201 `{ "doacao": { ... } }` com `estado: "em_avaliacao"`
+* **Error Response:** 400 dados inválidos ou utilizador inexistente
 * **Sample Call:**
   ```bash
-  curl -X POST http://localhost:3000/api/submissoes \
-    -H "Authorization: Bearer <token>" \
-    -F "tipo_peca=casaco" -F "genero=Feminino" -F "estado_conservacao=Bom" \
-    -F "fotografias=@foto1.jpg"
+  curl -X POST http://localhost:3000/doacoes -H "Content-Type: application/json" \
+       -d '{"utilizador_id":1,"categoria":"Camisa","estado_peca":"Bom estado","tecido":"Algodão"}'
   ```
 
-### 8.4 Aprovar submissão
+### 8.5 Alterar estado de uma doação
 
-**PUT** `/submissoes/:id/aprovar` (Administrador)
+**PATCH** `/doacoes/:id/estado`
 
-* **URL Params:** `id` (inteiro, obrigatório)
-* **Data Params (JSON):** `id_ponto` (inteiro, obrigatório)
-* **Success Response:** Code 200 · `{ "id_submissao": 31, "estado": "Aprovado", "id_ponto": 2 }`
-* **Error Response:**
-  * Code 404 · `{ "erro": "Submissão não encontrada" }`
-  * Code 409 · `{ "erro": "A submissão não está em Pendente_Avaliacao" }`
-  * Code 403 · `{ "erro": "Sem permissões" }`
+* **URL Params:** `id` (inteiro positivo)
+* **Data Params:** `estado` (`em_avaliacao`, `aprovada`, `recusada` ou `entregue`); `mensagem_estado` opcional (há mensagem por defeito para cada estado)
+* **Success Response:** Code 200 `{ "doacao": { ... } }`
+* **Error Response:** 404 doação não encontrada · 400 identificador ou estado inválido
 * **Sample Call:**
   ```bash
-  curl -X PUT http://localhost:3000/api/submissoes/31/aprovar \
-    -H "Authorization: Bearer <token>" -H "Content-Type: application/json" \
-    -d '{"id_ponto":2}'
+  curl -X PATCH http://localhost:3000/doacoes/1/estado -H "Content-Type: application/json" \
+       -d '{"estado":"aprovada","mensagem_estado":"Consulte as instruções de entrega."}'
   ```
-* **Notes:** cria uma notificação para o doador com as instruções de entrega.
+* **Notes:** executa `sp_alterar_estado_doacao`. Ao passar a `entregue`, soma 120 pontos ao doador e regista o movimento. Ainda não exige autenticação de gestor.
 
-### 8.5 Validar QR Code
-
-**POST** `/validacoes/qr` (Operador)
-
-* **Data Params (JSON):** `codigo` (string, obrigatório)
-* **Success Response:** Code 200 · `{ "id_submissao": 31, "estado": "Entregue", "pontos_atribuidos": 10 }`
-* **Error Response:**
-  * Code 404 · `{ "erro": "Código inválido" }`
-  * Code 410 · `{ "erro": "Código expirado" }`
-  * Code 409 · `{ "erro": "Código já utilizado" }`
-* **Sample Call:**
-  ```bash
-  curl -X POST http://localhost:3000/api/validacoes/qr \
-    -H "Authorization: Bearer <token>" -H "Content-Type: application/json" \
-    -d '{"codigo":"NRW-7F3A9C21"}'
-  ```
-* **Notes:** altera o estado para `Entregue` e regista um `movimento_pontos` (tipo `Doacao`). O número de pontos por doação é [DEFINIR].
-
-### 8.6 Listar produtos (catálogo)
+### 8.6 Catálogo
 
 **GET** `/produtos`
 
-* **URL Params (query, opcionais):** `genero`, `tamanho`, `categoria`, `preco_min`, `preco_max`
-* **Success Response:**
-  * **Code:** 200
-  * **Content:**
-    ```json
-    [ { "id_produto": 5, "nome": "Camisa Patchwork", "genero": "Masculino", "tamanho": "M", "preco": 39.90, "stock": 2 } ]
-    ```
-* **Error Response:** Code 400 · `{ "erro": "Parâmetros inválidos" }`
-* **Sample Call:**
-  ```bash
-  curl "http://localhost:3000/api/produtos?genero=Masculino&tamanho=M&preco_max=50"
+* **Success Response:** Code 200
+  ```json
+  { "produtos": [ { "id": 1, "nome": "Camisa reconstruída", "genero": "Feminino",
+                    "categoria": "Camisas", "tecido": "Algodão", "tamanho": "M", "preco": 42.00,
+                    "composicao": "100% algodão recuperado", "lote_id": 1,
+                    "imagem": "assets/images/products/camisa_reconstruida.jpg",
+                    "historia": ["Doação de uma camisa de algodão", "Desconstrução e higienização",
+                                 "Nova peça criada pelos artesãos"] } ] }
   ```
-* **Notes:** objetivo de resposta inferior a 2 s (RNF01).
+* **Sample Call:** `curl http://localhost:3000/produtos`
+* **Notes:** a pesquisa e os filtros do catálogo são aplicados na app. `historia` vem das etapas do lote.
 
-> Os restantes endpoints seguem o mesmo formato. [PREENCHER com a pessoa do backend: acrescentar os que forem implementados e corrigir URLs/códigos reais.]
+### 8.7 Pontos de recolha
 
----
+**GET** `/pontos-recolha`
 
-## 9. Requisitos (atualização)
+* **Success Response:** Code 200
+  ```json
+  { "pontos_recolha": [ { "id": 1, "nome": "Ponto de recolha · Alcântara", "morada": "Rua de Exemplo, 10",
+                          "codigo_postal": "1300-001 Lisboa", "horario": "Segunda a sexta, 10:00–18:00",
+                          "latitude": 38.7046, "longitude": -9.1772,
+                          "como_chegar": "Comboio: estação de Alcântara-Mar (5 min a pé).",
+                          "contacto": "210 000 001" } ] }
+  ```
+* **Sample Call:** `curl http://localhost:3000/pontos-recolha`
 
-Mantêm-se os RF01–RF05 e RNF01–RNF04 da proposta v1. [PREENCHER: acrescentar ou alterar se algo mudou.]
-
-| ID | Requisito | Estado |
-|---|---|---|
-| RF01 | Registo e autenticação | [PREENCHER] |
-| RF02 | Captura e envio de imagens | [PREENCHER] |
-| RF03 | Catálogo com filtros | [PREENCHER] |
-| RF04 | Gerar e ler QR Codes | [PREENCHER] |
-| RF05 | Pontos/descontos | [PREENCHER] |
-
----
-
-## 10. Arquitetura e tecnologias
-
-```
-App móvel (Flutter/Dart)
-        │  HTTP/REST (JSON)
-Servidor backend (Node.js/Express)
-        │  SQL (driver MySQL)
-Base de dados MySQL
-```
-
-| Camada | Tecnologia |
-|---|---|
-| Design | Figma |
-| App móvel | Flutter / Dart |
-| Backend | Node.js, Express.js |
-| Base de dados | MySQL |
-| Gestão do projeto | Git, GitHub, GitHub Projects |
-
-**Arquitetura MVC (briefing):** [PREENCHER: descrever a organização em pastas/módulos, ex. `models/`, `controllers/`, `routes/`, `services/` no servidor, e `models/`, `views/`, `services/` na app Flutter.]
-
----
-
-## 11. Plano de trabalhos atualizado
-
-### Distribuição de tarefas
-
-| Tarefa | Responsável | Estado |
-|---|---|---|
-| Relatório e documentação | [PREENCHER] | |
-| Base de dados (ER, create/populate/queries) | [PREENCHER] | |
-| Servidor Node.js e documentação REST | [PREENCHER] | |
-| App Flutter | [PREENCHER] | |
-| Mockups Figma / usabilidade | [PREENCHER] | |
-| Método numérico (Matemática Discreta) | [PREENCHER] | |
-
-### Gantt
-
-[PREENCHER: colar o Gantt da proposta v1 atualizado com o progresso real até à semana 9 e o planeamento das semanas 10 a 14.]
-
----
-
-## 12. Ficheiros entregues com esta versão
-
-| Item | Localização no repositório |
-|---|---|
-| create.sql | `[PREENCHER: ex. 05_Artefactos/bd/create.sql]` |
-| populate.sql | `[PREENCHER]` |
-| queries.sql | `[PREENCHER]` |
-| Código do servidor | `[PREENCHER]` |
-| Código da app Flutter | `[PREENCHER]` |
-| BD Report | `[PREENCHER]` |
-| Memória descritiva | `01_Memoria_Descritiva/memoria.md` |
-
----
-
-## 13. Bibliografia
-
-- BOCOUP. *Documenting Your API*. https://bocoup.com/blog/documenting-your-api
-- FLUTTER DOCS. *Flutter Documentation*. https://docs.flutter.dev/
-- MYSQL. *MySQL 8.0 Reference Manual*. Oracle, 2026. https://dev.mysql.com/doc/
-- PRESSMAN, Roger S. *Engenharia de Software: Uma Abordagem Profissional*. 8.ª ed. McGraw-Hill, 2016.
+> Versão completa do contrato em `nuevereware/API_CONTRATO.md`.
