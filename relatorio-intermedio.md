@@ -319,31 +319,31 @@ erDiagram
 
 ## Anexo E — Dicionário de Dados (versão atualizada)
 
-Base de dados `nuevereware` (MySQL 8, utf8mb4). **PK** chave primária · **FK** chave estrangeira · **UQ** único · **NN** não nulo.
+Base de dados `nuevereware` (MySQL 8, utf8mb4). Restrições: PRIMARY KEY (chave primária), FOREIGN KEY (chave estrangeira), UNIQUE (valor único) e NOT NULL (coluna obrigatória).
 
 ### `utilizador`
 
 | Atributo | Tipo | Restrições | Descrição |
 |---|---|---|---|
-| id | INT AUTO_INCREMENT | PK | Identificador |
-| nome | VARCHAR(100) | NN | Nome |
-| email | VARCHAR(150) | NN, UQ | E-mail de acesso |
-| password_hash | VARCHAR(255) | NN | Hash bcrypt da palavra-passe |
-| tipo | ENUM('doador','gestor') | NN, default 'doador' | Perfil |
-| pontos | INT | NN, default 0, ≥ 0 | Pontos acumulados |
-| consentimento_rgpd | BOOLEAN | NN, default FALSE | Consentimento RGPD |
-| criado_em | TIMESTAMP | NN, default agora | Data de registo |
+| id | INT AUTO_INCREMENT | PRIMARY KEY | Identificador |
+| nome | VARCHAR(100) | NOT NULL | Nome |
+| email | VARCHAR(150) | NOT NULL, UNIQUE | E-mail de acesso |
+| password_hash | VARCHAR(255) | NOT NULL | Hash bcrypt da palavra-passe |
+| tipo | ENUM('doador','gestor') | NOT NULL, default 'doador' | Perfil |
+| pontos | INT | NOT NULL, default 0, ≥ 0 | Pontos acumulados |
+| consentimento_rgpd | BOOLEAN | NOT NULL, default FALSE | Consentimento RGPD |
+| criado_em | TIMESTAMP | NOT NULL, default agora | Data de registo |
 
 ### `ponto_recolha`
 
 | Atributo | Tipo | Restrições | Descrição |
 |---|---|---|---|
-| id | INT AUTO_INCREMENT | PK | Identificador |
-| nome | VARCHAR(100) | NN | Nome do ponto |
-| morada | VARCHAR(200) | NN | Morada |
-| codigo_postal | VARCHAR(20) | NN | Código postal e localidade |
+| id | INT AUTO_INCREMENT | PRIMARY KEY | Identificador |
+| nome | VARCHAR(100) | NOT NULL | Nome do ponto |
+| morada | VARCHAR(200) | NOT NULL | Morada |
+| codigo_postal | VARCHAR(20) | NOT NULL | Código postal e localidade |
 | horario | VARCHAR(100) | | Horário |
-| latitude / longitude | DECIMAL(9,6) | NN | Coordenadas para o mapa |
+| latitude / longitude | DECIMAL(9,6) | NOT NULL | Coordenadas para o mapa |
 | como_chegar | VARCHAR(255) | | Indicações de acesso |
 | contacto | VARCHAR(30) | | Telefone |
 
@@ -351,73 +351,73 @@ Base de dados `nuevereware` (MySQL 8, utf8mb4). **PK** chave primária · **FK**
 
 | Atributo | Tipo | Restrições | Descrição |
 |---|---|---|---|
-| id | INT AUTO_INCREMENT | PK | Identificador |
-| utilizador_id | INT | NN, FK → utilizador (CASCADE) | Doador |
-| ponto_recolha_id | INT | FK → ponto_recolha (SET NULL) | Ponto de entrega, se escolhido |
-| categoria | VARCHAR(50) | NN | Ex.: Camisa, Calças |
-| estado_peca | VARCHAR(100) | NN | Estado declarado da peça |
-| tecido | VARCHAR(50) | NN | Ex.: Algodão, Ganga |
+| id | INT AUTO_INCREMENT | PRIMARY KEY | Identificador |
+| utilizador_id | INT | NOT NULL, FOREIGN KEY → utilizador (CASCADE) | Doador |
+| ponto_recolha_id | INT | FOREIGN KEY → ponto_recolha (SET NULL) | Ponto de entrega, se escolhido |
+| categoria | VARCHAR(50) | NOT NULL | Ex.: Camisa, Calças |
+| estado_peca | VARCHAR(100) | NOT NULL | Estado declarado da peça |
+| tecido | VARCHAR(50) | NOT NULL | Ex.: Algodão, Ganga |
 | composicao | VARCHAR(100) | | Ex.: 100% algodão |
 | observacoes | TEXT | | Notas do doador |
-| peso_kg | DECIMAL(5,2) | NN, default 0.50, > 0 | Peso estimado |
-| estado | ENUM('em_avaliacao','aprovada','recusada','entregue') | NN, default 'em_avaliacao' | Estado da doação |
+| peso_kg | DECIMAL(5,2) | NOT NULL, default 0.50, > 0 | Peso estimado |
+| estado | ENUM('em_avaliacao','aprovada','recusada','entregue') | NOT NULL, default 'em_avaliacao' | Estado da doação |
 | mensagem_estado | VARCHAR(255) | | Mensagem mostrada ao doador |
-| data_submissao | DATETIME | NN, default agora | Data de submissão |
+| data_submissao | DATETIME | NOT NULL, default agora | Data de submissão |
 | nome_peca | VARCHAR(150) | Coluna gerada | `categoria` + " de " + `tecido` em minúsculas |
 
 ### `fotografia`
 
 | Atributo | Tipo | Restrições | Descrição |
 |---|---|---|---|
-| id | INT AUTO_INCREMENT | PK | Identificador |
-| doacao_id | INT | NN, FK → doacao (CASCADE) | Doação |
-| url | VARCHAR(255) | NN | Caminho ou URL da imagem |
+| id | INT AUTO_INCREMENT | PRIMARY KEY | Identificador |
+| doacao_id | INT | NOT NULL, FOREIGN KEY → doacao (CASCADE) | Doação |
+| url | VARCHAR(255) | NOT NULL | Caminho ou URL da imagem |
 
 ### `envio_correio`
 
 | Atributo | Tipo | Restrições | Descrição |
 |---|---|---|---|
-| id | INT AUTO_INCREMENT | PK | Identificador |
-| doacao_id | INT | NN, UQ, FK → doacao (CASCADE) | Doação enviada por correio |
-| morada | VARCHAR(200) | NN | Morada de recolha |
-| codigo_postal | VARCHAR(20) | NN | Código postal |
-| valor_orcamento | DECIMAL(8,2) | NN, ≥ 0 | Custo estimado do envio |
+| id | INT AUTO_INCREMENT | PRIMARY KEY | Identificador |
+| doacao_id | INT | NOT NULL, UNIQUE, FOREIGN KEY → doacao (CASCADE) | Doação enviada por correio |
+| morada | VARCHAR(200) | NOT NULL | Morada de recolha |
+| codigo_postal | VARCHAR(20) | NOT NULL | Código postal |
+| valor_orcamento | DECIMAL(8,2) | NOT NULL, ≥ 0 | Custo estimado do envio |
 
 ### `entrada_pontos`
 
 | Atributo | Tipo | Restrições | Descrição |
 |---|---|---|---|
-| id | INT AUTO_INCREMENT | PK | Identificador |
-| utilizador_id | INT | NN, FK → utilizador (CASCADE) | Titular |
-| doacao_id | INT | FK → doacao (SET NULL) | Doação que originou os pontos |
-| descricao | VARCHAR(200) | NN | Ex.: "Doação entregue" |
-| quantidade | INT | NN | Pontos do movimento |
-| criado_em | TIMESTAMP | NN, default agora | Data |
+| id | INT AUTO_INCREMENT | PRIMARY KEY | Identificador |
+| utilizador_id | INT | NOT NULL, FOREIGN KEY → utilizador (CASCADE) | Titular |
+| doacao_id | INT | FOREIGN KEY → doacao (SET NULL) | Doação que originou os pontos |
+| descricao | VARCHAR(200) | NOT NULL | Ex.: "Doação entregue" |
+| quantidade | INT | NOT NULL | Pontos do movimento |
+| criado_em | TIMESTAMP | NOT NULL, default agora | Data |
 
 ### `lote` e `lote_etapa`
 
 | Tabela | Atributo | Tipo | Restrições | Descrição |
 |---|---|---|---|---|
-| lote | id | INT AUTO_INCREMENT | PK | Identificador |
-| lote | nome | VARCHAR(100) | NN | Ex.: "Lote Ganga" |
-| lote | criado_em | TIMESTAMP | NN | Data de criação |
-| lote_etapa | id | INT AUTO_INCREMENT | PK | Identificador |
-| lote_etapa | lote_id | INT | NN, FK → lote (CASCADE), UQ com `ordem` | Lote |
-| lote_etapa | ordem | INT | NN | Posição na história |
-| lote_etapa | descricao | VARCHAR(200) | NN | Ex.: "Desconstrução e higienização" |
+| lote | id | INT AUTO_INCREMENT | PRIMARY KEY | Identificador |
+| lote | nome | VARCHAR(100) | NOT NULL | Ex.: "Lote Ganga" |
+| lote | criado_em | TIMESTAMP | NOT NULL | Data de criação |
+| lote_etapa | id | INT AUTO_INCREMENT | PRIMARY KEY | Identificador |
+| lote_etapa | lote_id | INT | NOT NULL, FOREIGN KEY → lote (CASCADE), UNIQUE com `ordem` | Lote |
+| lote_etapa | ordem | INT | NOT NULL | Posição na história |
+| lote_etapa | descricao | VARCHAR(200) | NOT NULL | Ex.: "Desconstrução e higienização" |
 
 ### `produto`
 
 | Atributo | Tipo | Restrições | Descrição |
 |---|---|---|---|
-| id | INT AUTO_INCREMENT | PK | Identificador |
-| lote_id | INT | NN, FK → lote | Lote de origem |
-| nome | VARCHAR(100) | NN | Nome |
-| genero | VARCHAR(20) | NN | Feminino, Masculino ou Unissexo |
-| categoria | VARCHAR(50) | NN | Ex.: Camisas, Acessórios |
-| tecido | VARCHAR(50) | NN | Tecido principal |
-| tamanho | VARCHAR(10) | NN | Tamanho (U = único) |
-| preco | DECIMAL(8,2) | NN, ≥ 0 | Preço |
+| id | INT AUTO_INCREMENT | PRIMARY KEY | Identificador |
+| lote_id | INT | NOT NULL, FOREIGN KEY → lote | Lote de origem |
+| nome | VARCHAR(100) | NOT NULL | Nome |
+| genero | VARCHAR(20) | NOT NULL | Feminino, Masculino ou Unissexo |
+| categoria | VARCHAR(50) | NOT NULL | Ex.: Camisas, Acessórios |
+| tecido | VARCHAR(50) | NOT NULL | Tecido principal |
+| tamanho | VARCHAR(10) | NOT NULL | Tamanho (U = único) |
+| preco | DECIMAL(8,2) | NOT NULL, ≥ 0 | Preço |
 | descricao | TEXT | | Descrição |
 | composicao | VARCHAR(100) | | Composição |
 | imagem | VARCHAR(255) | | Caminho ou URL da imagem |
@@ -426,8 +426,8 @@ Base de dados `nuevereware` (MySQL 8, utf8mb4). **PK** chave primária · **FK**
 
 | Atributo | Tipo | Restrições | Descrição |
 |---|---|---|---|
-| produto_id | INT | PK, FK → produto (CASCADE) | Produto novo |
-| doacao_id | INT | PK, FK → doacao (CASCADE) | Doação de onde veio o tecido |
+| produto_id | INT | PRIMARY KEY, FOREIGN KEY → produto (CASCADE) | Produto novo |
+| doacao_id | INT | PRIMARY KEY, FOREIGN KEY → doacao (CASCADE) | Doação de onde veio o tecido |
 
 ### Objetos adicionais
 
