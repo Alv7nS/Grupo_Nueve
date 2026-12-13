@@ -44,62 +44,64 @@ Cada tarefa soma 100%.
 
 ## 3. Descrição da app e problema
 
-O Nuevé ReWare é uma aplicação móvel de economia circular no setor têxtil. O doador submete fotografias e detalhes de uma peça sem uso. A equipa avalia-a, o doador entrega-a num ponto de recolha (ou por correio) e os tecidos recuperados dão origem a peças novas e exclusivas, vendidas no catálogo da app.
+O Nuevé ReWare é uma app para dar uma segunda vida à roupa que já não usamos. A pessoa tira fotografias da peça e envia-as pela app. A nossa equipa vê se o tecido pode ser aproveitado. Se puder, a pessoa entrega a peça num ponto de recolha ou envia-a por correio. Com esses tecidos fazemos peças novas, que vendemos no catálogo da app.
 
-**Problema a resolver:**
-1. **Desperdício têxtil:** muita roupa em bom estado ou com tecido aproveitável acaba em aterro por falta de canais simples de reaproveitamento.
-2. **Custo das matérias-primas sustentáveis:** as marcas ecológicas pagam caro por tecidos reciclados ou orgânicos.
-3. **Falta de peças exclusivas e sustentáveis a preços acessíveis:** os consumidores conscientes encontram pouca oferta transparente.
+**Problemas que queremos resolver:**
+1. Muita roupa em bom estado, ou com tecido aproveitável, vai parar ao lixo porque não há formas simples de a reaproveitar.
+2. As marcas sustentáveis pagam muito por tecidos reciclados ou orgânicos.
+3. É difícil encontrar peças exclusivas e sustentáveis a preços acessíveis.
 
 ---
 
 ## 4. Objetivos e motivação
 
 **Objetivos:**
-- Desenvolver uma app móvel multiplataforma (Flutter/Dart) para doar e comprar vestuário sustentável.
-- Implementar um servidor Node.js com arquitetura REST para gerir utilizadores, doações e catálogo.
-- Modelar uma base de dados relacional em MySQL com artigos, estados das doações e histórico de pontos.
-- Reduzir o custo de matéria-prima através do reaproveitamento de tecidos doados.
-- Cumprir o RGPD no tratamento de dados pessoais.
+- Criar uma app em Flutter para doar roupa e comprar peças sustentáveis.
+- Criar um servidor em Node.js com API REST para tratar dos utilizadores, das doações e do catálogo.
+- Criar uma base de dados MySQL para guardar as peças, os estados das doações e os pontos.
+- Reduzir o custo da matéria-prima, usando tecidos doados.
+- Cumprir o RGPD no tratamento dos dados pessoais.
 
-**Motivação:** aplicar de forma integrada o que aprendemos em Programação de Dispositivos Móveis, Bases de Dados, Redes e Comunicação de Dados, Interfaces e Usabilidade e Matemática Discreta, num produto que promove o consumo sustentável.
+**Motivação:** queríamos juntar, num só projeto, o que aprendemos este semestre em Dispositivos Móveis, Bases de Dados, Redes, Interfaces e Matemática Discreta, e fazer algo útil para quem quer consumir de forma mais sustentável.
 
 ---
 
 ## 5. Público-alvo
 
-1. **Doadores:** pessoas de todas as idades com roupa sem uso em casa que procuram uma solução ecológica e conveniente.
-2. **Compradores de moda sustentável:** adultos (18–45 anos) que valorizam design único, produção ética e menor impacto ambiental.
-3. **Gestores e artesãos da marca:** equipa que avalia as doações, gere os tecidos recebidos e publica as novas peças.
+1. **Doadores:** pessoas com roupa parada em casa que querem uma forma fácil e ecológica de lhe dar uso.
+2. **Compradores:** jovens e adultos (18 a 45 anos) que gostam de peças únicas e querem reduzir o impacto ambiental.
+3. **Gestores e artesãos da marca:** a equipa que avalia as doações, trata dos tecidos e publica as peças novas.
 
 ---
 
 ## 6. Pesquisa de mercado
 
-| Aplicação | Pontos fortes | Limitações | Diferencial do Nuevé ReWare |
+| Aplicação | O que tem de bom | O que lhe falta | O que o Nuevé ReWare faz de diferente |
 |---|---|---|---|
-| Vinted / OLX | Muitos utilizadores; venda direta fácil | Não resolve a roupa estragada nem tem transformação | Aceita peças para desconstrução e cria peças novas |
-| Too Good To Go | Bom modelo de economia circular | Só no setor alimentar | Aplica a lógica de resgate à moda |
-| Humana / contentores têxteis | Recolha em pontos físicos | O doador não sabe o destino da peça | Rastreabilidade: a app mostra as peças criadas com o tecido doado |
+| Vinted / OLX | Muitos utilizadores e venda fácil | Não aproveita roupa estragada | Aceita peças para aproveitar o tecido e fazer peças novas |
+| Too Good To Go | Bom exemplo de economia circular | Só funciona para comida | Faz o mesmo na área da moda |
+| Humana / contentores têxteis | Recolha em pontos físicos | O doador não sabe o que acontece à peça | A app mostra as peças novas feitas com o tecido doado |
 
 ---
 
 ## 7. Solução implementada
 
-### i. Descrição genérica
+### i. Descrição geral
 
-A app Flutter comunica por HTTP/JSON com um servidor Node.js/Express, que acede a uma base de dados MySQL. O doador submete peças, acompanha o estado e acumula pontos; o gestor avalia as doações e valida entregas; o catálogo mostra as peças novas e a história do lote de que vieram.
+A app (Flutter) comunica com o servidor (Node.js e Express) através de pedidos HTTP em JSON. O servidor guarda e vai buscar os dados à base de dados MySQL.
+
+O doador submete peças, vê o estado de cada uma e ganha pontos. O gestor avalia as doações e confirma as entregas. O catálogo mostra as peças novas e a história do lote de onde vieram.
 
 **Funcionalidades:** login e registo, doação de peças, acompanhamento de estados, mapa de pontos de recolha, catálogo com filtros, carrinho, pontos e área de gestão. O QR Code está em simulação e a câmara não foi implementada.
 
-### ii. Enquadramento nas unidades curriculares
+### ii. Unidades curriculares
 
-| UC | O que foi feito |
+| UC | O que fizemos |
 |---|---|
-| Programação de Dispositivos Móveis | App Flutter/Dart com navegação, estado e consumo da API; servidor Node.js em MVC; mapa com pontos de recolha (OpenStreetMap); Git. |
-| Bases de Dados | Modelo ER; `create.sql` (10 tabelas, 3 views, 1 stored procedure, índices); `populate.sql`; `queries.sql` (19 consultas) |
-| Redes e Comunicação de Dados | Arquitetura cliente-servidor; API REST com JSON sobre HTTP. Em paralelo, projeto da rede da empresa Nuevé no Cisco Packet Tracer (relatório próprio da UC). |
-| Interfaces e Usabilidade | Personas, mockups e design system no Figma. |
+| Programação de Dispositivos Móveis | App em Flutter, servidor Node.js com MVC, mapa com pontos de recolha (OpenStreetMap) e Git |
+| Bases de Dados | Modelo ER, `create.sql` (10 tabelas, 3 views, 1 stored procedure e índices), `populate.sql` e `queries.sql` (19 consultas) |
+| Redes e Comunicação de Dados | Arquitetura cliente-servidor e API REST com JSON sobre HTTP. Fizemos também o projeto da rede da empresa Nuevé no Cisco Packet Tracer (relatório próprio da UC) |
+| Interfaces e Usabilidade | Personas, mockups e design system no Figma |
 | Matemática Discreta | [PREENCHER: método numérico escolhido, onde é usado na app e análise estatística] |
 
 ### iii. Requisitos técnicos finais
@@ -107,27 +109,31 @@ A app Flutter comunica por HTTP/JSON com um servidor Node.js/Express, que acede 
 | ID | Requisito | Estado final |
 |---|---|---|
 | RF01 | Registo e autenticação | Parcial: registo e login com bcrypt; sem token JWT |
-| RF02 | Captura e envio de imagens pela câmara | Não feito: a app usa imagens de exemplo |
+| RF02 | Tirar fotografias com a câmara | Não feito: a app usa imagens de exemplo |
 | RF03 | Catálogo com filtros | Feito (pesquisa e filtros na app) |
 | RF04 | Gerar e ler QR Codes | Parcial: QR e leitura simulados |
-| RF05 | Pontos por doação | Feito (120 pontos ao passar a `entregue`) |
-| RNF01 | API com resposta inferior a 2 s | [PREENCHER: resultado das medições] |
-| RNF02 | RGPD e hash de passwords | Feito (consentimento obrigatório; bcrypt) |
+| RF05 | Pontos por doação | Feito (120 pontos quando a doação é entregue) |
+| RNF01 | API com resposta abaixo de 2 s | [PREENCHER: resultado das medições] |
+| RNF02 | RGPD e hash de passwords | Feito (consentimento obrigatório no registo e bcrypt) |
 | RNF03 | Material Design | Feito |
 | RNF04 | Android e iOS | [PREENCHER: dispositivos testados] |
 
-### iv. Arquitetura da solução
+### iv. Arquitetura
 
 ```
 App Flutter (Dart)  ──HTTP/JSON──►  Servidor Node.js + Express  ──mysql2──►  MySQL
  models / services / screens         routes / controllers / models           nuevereware
 ```
 
-Arquitetura MVC e REST nos dois lados: no servidor, `routes/` (rotas), `controllers/` (validação e resposta) e `models/` (acesso à BD); na app, `models/`, `services/` (cliente da API) e `screens/` (interface).
+Usámos MVC e REST nos dois lados. No servidor temos `routes/` (rotas), `controllers/` (validam os dados e respondem) e `models/` (falam com a base de dados). Na app temos `models/`, `services/` (chamam a API) e `screens/` (ecrãs).
 
-### v. Tecnologias utilizadas
+### v. Tecnologias
 
-Figma (design); Flutter/Dart, `http`, `flutter_map` com OpenStreetMap (app); Node.js, Express, mysql2, bcrypt (servidor); MySQL 8 (BD); Git, GitHub e GitHub Projects (gestão).
+- **Design:** Figma
+- **App:** Flutter e Dart, `http`, `flutter_map` com OpenStreetMap
+- **Servidor:** Node.js, Express, mysql2 e bcrypt
+- **Base de dados:** MySQL 8
+- **Gestão:** Git, GitHub e GitHub Projects
 
 ### vi a xi. Documentação técnica
 
@@ -143,34 +149,34 @@ Figma (design); Flutter/Dart, `http`, `flutter_map` com OpenStreetMap (app); Nod
 
 ---
 
-## 8. Planeamento e calendarização final
+## 8. Planeamento final
 
 **Gantt (semanas 1 a 14):** [PREENCHER: Gantt final, com o que foi feito em cada semana.]
 
-**Distribuição de tarefas:** ver o quadro da secção 2.
+Quem fez o quê está no quadro da secção 2.
 
 ---
 
 ## 9. Auto-avaliação
 
-Comparação com a proposta inicial.
+Comparação com o que prometemos na proposta inicial.
 
-| Previsto na proposta | Resultado | Motivo / comentário |
+| Previsto na proposta | Resultado | Comentário |
 |---|---|---|
 | App Flutter para doar e comprar | Feito | Ecrãs de login, doações, catálogo com filtros, carrinho, perfil, pontos e área de gestão, ligados à API |
-| Servidor Node.js com REST | Feito | 7 endpoints em arquitetura MVC. Sem token JWT nem proteção das rotas de gestor |
-| Base de dados MySQL | Feito | Mais completa do que o previsto: views, stored procedure, lotes e envio por correio |
-| Câmara para fotografar as peças | Não feito | A app usa imagens de exemplo. Demos prioridade ao fluxo principal de doação e catálogo |
+| Servidor Node.js com REST | Feito | 7 endpoints com MVC. Falta o token JWT e proteger as rotas do gestor |
+| Base de dados MySQL | Feito | Ficou mais completa do que o previsto: views, stored procedure, lotes e envio por correio |
+| Câmara para fotografar as peças | Não feito | A app usa imagens de exemplo. Preferimos terminar primeiro a doação e o catálogo |
 | QR Code para validar entregas | Parcial | Os ecrãs existem, mas o QR e a leitura são simulados |
-| Mapas e localização | Feito, com OpenStreetMap | Alterámos de Google Maps para OpenStreetMap por ser gratuito e não exigir chave de API |
-| Notificações push | Não feito | Existe o ecrã de notificações na app, sem envio real |
-| Pedidos de compra na BD | Não feito | O carrinho existe só na app. O foco foi a doação e a rastreabilidade das peças |
+| Mapas e localização | Feito, com OpenStreetMap | Trocámos o Google Maps pelo OpenStreetMap porque é gratuito e não precisa de chave de API |
+| Notificações push | Não feito | Existe o ecrã de notificações, mas não enviam nada |
+| Pedidos de compra na BD | Não feito | O carrinho existe só na app. Demos prioridade à doação e ao percurso das peças |
 | Método numérico (Matemática Discreta) | [PREENCHER: qual método e onde é usado] | |
 | Testes de usabilidade | [PREENCHER: quantos utilizadores e resultados] | |
 
-**Trabalho feito a mais ou alterado:** Acrescentámos funcionalidades que não estavam na proposta: lotes de produção com a história de cada peça (rastreabilidade do tecido ao produto), envio de doações por correio, histórico de pontos e views na base de dados. Alterámos os mapas de Google Maps para OpenStreetMap.
+**O que fizemos a mais ou mudámos:** acrescentámos coisas que não estavam na proposta: lotes com a história de cada peça (do tecido ao produto), envio das doações por correio, histórico de pontos e views na base de dados. Mudámos os mapas de Google Maps para OpenStreetMap.
 
-**Lições aprendidas:** Aprendemos a organizar o trabalho em módulos (MVC) e a ligar app, servidor e base de dados. Percebemos que é melhor fechar primeiro o fluxo principal e só depois acrescentar funcionalidades extra. Também vimos a importância de definir cedo o contrato da API entre quem faz a app e quem faz o servidor.
+**O que aprendemos:** aprendemos a organizar o código em módulos (MVC) e a ligar a app, o servidor e a base de dados. Percebemos que é melhor acabar primeiro o essencial e só depois acrescentar extras. Também vimos que é importante combinar cedo o contrato da API entre quem faz a app e quem faz o servidor.
 
 ---
 
