@@ -1,12 +1,3 @@
-<!--
-3.ª ENTREGA — RELATÓRIO FINAL (prazo: sexta-feira 11.12.2026 às 23:59)
-- Apagar este comentário antes de exportar.
-- Resolver todos os "[PREENCHER" e "[CONFIRMAR".
-- Em cada linha do quadro de contribuições (secção 2), as percentagens somam 100%.
-- Limite de 12 páginas com rosto e bibliografia; os anexos não contam.
-- PDF final: g03-relatorio-final.pdf (Canvas) e o mesmo ficheiro na pasta Documentos do GitHub.
--->
-
 # Nuevé ReWare — Relatório Final (3.ª Entrega)
 
 **Plataforma Inteligente de Upcycling Têxtil e Comércio de Moda Sustentável**
@@ -99,26 +90,26 @@ O Nuevé ReWare é uma aplicação móvel de economia circular no setor têxtil.
 
 A app Flutter comunica por HTTP/JSON com um servidor Node.js/Express, que acede a uma base de dados MySQL. O doador submete peças, acompanha o estado e acumula pontos; o gestor avalia as doações e valida entregas; o catálogo mostra as peças novas e a história do lote de que vieram.
 
-**Funcionalidades:** [CONFIRMAR e atualizar com o estado final: login e registo, doação de peças, acompanhamento de estados, mapa de pontos de recolha, catálogo com filtros, pontos, área de gestão, QR Code, câmara.]
+**Funcionalidades:** login e registo, doação de peças, acompanhamento de estados, mapa de pontos de recolha, catálogo com filtros, carrinho, pontos e área de gestão. O QR Code está em simulação e a câmara não foi implementada.
 
 ### ii. Enquadramento nas unidades curriculares
 
 | UC | O que foi feito |
 |---|---|
-| Programação de Dispositivos Móveis | App Flutter/Dart com navegação, estado e consumo da API; servidor Node.js em MVC; Git. [CONFIRMAR: câmara, GPS] |
+| Programação de Dispositivos Móveis | App Flutter/Dart com navegação, estado e consumo da API; servidor Node.js em MVC; mapa com pontos de recolha (OpenStreetMap); Git. |
 | Bases de Dados | Modelo ER; `create.sql` (10 tabelas, 3 views, 1 stored procedure, índices); `populate.sql`; `queries.sql` (19 consultas) |
-| Redes e Comunicação de Dados | Arquitetura cliente-servidor; API REST com JSON sobre HTTP. [CONFIRMAR: HTTPS] |
-| Interfaces e Usabilidade | Personas, mockups e design system no Figma. [CONFIRMAR: avaliação heurística e testes de usabilidade] |
+| Redes e Comunicação de Dados | Arquitetura cliente-servidor; API REST com JSON sobre HTTP. Em paralelo, projeto da rede da empresa Nuevé no Cisco Packet Tracer (relatório próprio da UC). |
+| Interfaces e Usabilidade | Personas, mockups e design system no Figma. |
 | Matemática Discreta | [PREENCHER: método numérico escolhido, onde é usado na app e análise estatística] |
 
 ### iii. Requisitos técnicos finais
 
 | ID | Requisito | Estado final |
 |---|---|---|
-| RF01 | Registo e autenticação | [CONFIRMAR: login e registo com bcrypt; token JWT?] |
-| RF02 | Captura e envio de imagens pela câmara | [CONFIRMAR: feito / parcial / não feito] |
+| RF01 | Registo e autenticação | Parcial: registo e login com bcrypt; sem token JWT |
+| RF02 | Captura e envio de imagens pela câmara | Não feito: a app usa imagens de exemplo |
 | RF03 | Catálogo com filtros | Feito (pesquisa e filtros na app) |
-| RF04 | Gerar e ler QR Codes | [CONFIRMAR: QR real ou simulado] |
+| RF04 | Gerar e ler QR Codes | Parcial: QR e leitura simulados |
 | RF05 | Pontos por doação | Feito (120 pontos ao passar a `entregue`) |
 | RNF01 | API com resposta inferior a 2 s | [PREENCHER: resultado das medições] |
 | RNF02 | RGPD e hash de passwords | Feito (consentimento obrigatório; bcrypt) |
@@ -147,8 +138,8 @@ Figma (design); Flutter/Dart, `http`, `flutter_map` com OpenStreetMap (app); Nod
 | Modelo ER | Anexo D |
 | Dicionário de Dados | Anexo E |
 | Guia de Dados | Anexo F |
-| Documentação REST | Anexo G e `nuevereware/API_CONTRATO.md` |
-| Manual do utilizador | [PREENCHER: link, ex. `Documentos/manual-utilizador.md`] |
+| Documentação REST | Anexo G e https://github.com/Alv7nS/Grupo_Nueve/blob/main/nuevereware/API_CONTRATO.md |
+| Manual do utilizador | https://github.com/Alv7nS/Grupo_Nueve/blob/main/Documentos/manual-utilizador.md |
 
 ---
 
