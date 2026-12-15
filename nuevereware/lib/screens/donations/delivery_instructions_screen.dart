@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/misc_models.dart';
 import '../../routes/app_routes.dart';
+import '../../services/location_service.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text.dart';
 import '../../utils/feedback.dart';
@@ -47,7 +48,8 @@ class DeliveryInstructionsScreen extends StatelessWidget {
                 const SizedBox(height: 10),
                 InfoRow(label: 'Morada', value: '${p.address}\n${p.postalCode}'),
                 InfoRow(label: 'Horário', value: p.hours),
-                if (!args.byMail) InfoRow(label: 'Distância', value: '${p.distance} da sua morada'),
+                if (!args.byMail && p.distance != '—')
+                  InfoRow(label: 'Distância', value: '${p.distance} da sua localização'),
                 InfoRow(label: args.byMail ? 'Envio' : 'Como chegar', value: p.directions),
                 InfoRow(label: 'Contacto', value: p.contact),
                 if (args.shipping != null) ...[
@@ -62,7 +64,12 @@ class DeliveryInstructionsScreen extends StatelessWidget {
                 AppButton.secondary(
                   label: 'Abrir no Google Maps',
                   icon: Icons.directions_outlined,
-                  onPressed: () => showSimulated(context, 'Navegação para o local'),
+                  onPressed: () async {
+                    final ok = await LocationService.openDirections(p);
+                    if (!ok && context.mounted) {
+                      showInfo(context, 'Não foi possível abrir o Google Maps.');
+                    }
+                  },
                 ),
               ],
             ),
@@ -95,9 +102,9 @@ class DeliveryInstructionsScreen extends StatelessWidget {
           const SizedBox(height: 4),
           const NoticeBox(
             icon: Icons.info_outline,
-            title: 'Morada e mapa ilustrativos',
-            message: 'Os locais e contactos apresentados são fictícios, apenas para '
-                'demonstração do protótipo.',
+            title: 'Pontos de recolha da versão beta',
+            message: 'Os pontos de recolha vêm da base de dados do projeto. Nesta '
+                'versão beta são locais de teste.',
           ),
           const SizedBox(height: 16),
           AppButton(

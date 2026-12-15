@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
 
 import 'api_config.dart';
 
@@ -16,20 +18,44 @@ class ApiException implements Exception {
   /// true quando o problema é de ligação (servidor desligado, timeout...).
   bool get isConnectionError => statusCode == null;
 
+  /// true quando a sessão expirou ou não existe (é preciso entrar de novo).
+  bool get isUnauthorized => statusCode == 401;
+
   @override
   String toString() => message;
 }
 
-/// Cliente HTTP genérico: envia e recebe JSON e trata os erros num só sítio.
+/// Ficheiro de imagem a enviar (vindo da câmara ou da galeria).
+class UploadImage {
+  final Uint8List bytes;
+  final String filename;
+
+  const UploadImage(this.bytes, this.filename);
+
+  MediaType get mediaType {
+    final name = filename.toLowerCase();
+    if (name.endsWith('.png')) return MediaType('image', 'png');
+    if (name.endsWith('.webp')) return MediaType('image', 'webp');
+    if (name.endsWith('.heic')) return MediaType('image', 'heic');
+    return MediaType('image', 'jpeg');
+  }
+}
+
+/// Cliente HTTP genérico: envia e recebe JSON, junta o token de sessão
+/// e trata os erros num só sítio.
 class ApiClient {
   ApiClient._();
 
   static final http.Client _http = http.Client();
 
-  static const Map<String, String> _headers = {
-    'Content-Type': 'application/json; charset=utf-8',
-    'Accept': 'application/json',
-  };
+  /// Token de sessão (JWT) devolvido pelo login. Enviado em todos os pedidos.
+  static String? token;
+
+  static Map<String, String> get _headers => {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Accept': 'application/json',
+        if (token != null) 'Authorization': 'Bearer $token',
+      };
 
   static Uri _uri(String path, [Map<String, String>? query]) {
     final uri = Uri.parse('${ApiConfig.baseUrl}$path');
@@ -45,14 +71,40 @@ class ApiClient {
   static Future<dynamic> patch(String path, Map<String, dynamic> body) =>
       _send(() => _http.patch(_uri(path), headers: _headers, body: jsonEncode(body)));
 
-  static Future<dynamic> _send(Future<http.Response> Function() request) async {
+  /// Envia imagens em multipart/form-data (campo [field]).
+  static Future<dynamic> uploadImages(
+    String path,
+    List<UploadImage> images, {
+    String field = 'fotos',
+  }) {
+    return _send(() async {
+      final request = http.MultipartRequest('POST', _uri(path));
+      if (token != null) request.headers['Authorization'] = 'Bearer $token';
+      request.headers['Accept'] = 'application/json';
+      for (final img in images) {
+        request.files.add(http.MultipartFile.fromBytes(
+          field,
+          img.bytes,
+          filename: img.filename,
+          contentType: img.mediaType,
+        ));
+      }
+      final streamed = await _http.send(request);
+      return http.Response.fromStream(streamed);
+    }, timeout: const Duration(seconds: 60));
+  }
+
+  static Future<dynamic> _send(
+    Future<http.Response> Function() request, {
+    Duration? timeout,
+  }) async {
     if (ApiConfig.offlineMode) {
-      throw const ApiException('Modo offline ativo (dados de exemplo).');
+      throw const ApiException('Modo de demonstração ativo (sem servidor).');
     }
 
     late http.Response res;
     try {
-      res = await request().timeout(ApiConfig.timeout);
+      res = await request().timeout(timeout ?? ApiConfig.timeout);
     } on TimeoutException {
       throw const ApiException('O servidor não respondeu a tempo.');
     } catch (_) {

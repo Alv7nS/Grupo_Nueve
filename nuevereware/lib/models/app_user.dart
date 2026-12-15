@@ -45,6 +45,20 @@ class AppUser {
     );
   }
 
+  /// true para contas da equipa de gestão (abrem a área do gestor).
+  bool get isManager => role == 'Gestor';
+
+  /// JSON no formato da API, para guardar a sessão no telemóvel.
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'nome': name,
+        'email': email,
+        'tipo': isManager ? 'gestor' : 'doador',
+        'pontos': points,
+        'total_doacoes': donations,
+        'kg_recuperados': kgRecovered,
+      };
+
   String get firstName => name.split(' ').first;
 
   String get initials {

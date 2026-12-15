@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../data/mock_data.dart';
 import '../../models/donation.dart';
+import '../../services/api_client.dart';
+import '../../services/auth_service.dart';
 import '../../services/donation_service.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text.dart';
@@ -11,6 +13,7 @@ import '../../widgets/app_card.dart';
 import '../../widgets/form_fields.dart';
 import '../../widgets/info_row.dart';
 import '../../widgets/misc_widgets.dart';
+import '../../widgets/notice_box.dart';
 import '../../widgets/page_app_bar.dart';
 import '../../widgets/photo_strip.dart';
 
@@ -43,16 +46,31 @@ class _AdminReviewScreenState extends State<AdminReviewScreen> {
     super.dispose();
   }
 
-  void _finish(String message, DonationStatus newStatus, String statusMessage) {
-    MockData.pendingReview.removeWhere((d) => d.id == widget.donation.id);
-    // Se o pedido pertence ao utilizador de exemplo, o estado reflete-se
-    // também em «Minhas doações» (simula a atualização na BD).
-    final updated = MockData.updateDonation(
-      widget.donation.copyWith(status: newStatus, statusMessage: statusMessage),
-    );
-    DonationService.pushStatus(updated); // PATCH /doacoes/:id/estado
-    showInfo(context, message);
-    Navigator.pop(context);
+  bool _saving = false;
+
+  /// Grava a decisão: PATCH /doacoes/:id/estado (online) ou só na app (demo).
+  /// Ao aprovar, o servidor gera o QR Code único da entrega.
+  Future<void> _finish(String message, DonationStatus newStatus, String statusMessage) async {
+    if (!AuthService.isOnline) {
+      MockData.pendingReview.removeWhere((d) => d.id == widget.donation.id);
+      MockData.updateDonation(
+        widget.donation.copyWith(status: newStatus, statusMessage: statusMessage),
+      );
+      showInfo(context, message);
+      Navigator.pop(context);
+      return;
+    }
+    setState(() => _saving = true);
+    try {
+      await DonationService.setStatus(widget.donation, newStatus, message: statusMessage);
+      if (!mounted) return;
+      showInfo(context, message);
+      Navigator.pop(context);
+    } on ApiException catch (e) {
+      if (mounted) showInfo(context, e.message);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   Future<void> _reject() async {
@@ -85,7 +103,7 @@ class _AdminReviewScreenState extends State<AdminReviewScreen> {
     );
     if (reason != null && mounted) {
       _finish(
-        'Pedido ${widget.donation.id} não aprovado: $reason (simulado).',
+        'Pedido ${widget.donation.id} não aprovado: $reason.',
         DonationStatus.rejected,
         '$reason.',
       );
@@ -96,6 +114,7 @@ class _AdminReviewScreenState extends State<AdminReviewScreen> {
   Widget build(BuildContext context) {
     final d = widget.donation;
     final keys = _checks.keys.toList();
+    final pending = d.status == DonationStatus.inReview;
 
     return Scaffold(
       appBar: const PageAppBar(title: 'Avaliar pedido', showNotifications: false),
@@ -126,6 +145,16 @@ class _AdminReviewScreenState extends State<AdminReviewScreen> {
               ],
             ),
           ),
+          if (!pending) ...[
+            const SizedBox(height: 16),
+            NoticeBox(
+              tone: d.status == DonationStatus.rejected ? NoticeTone.error : NoticeTone.success,
+              icon: Icons.info_outline,
+              title: 'Pedido já avaliado · ${d.status.label}',
+              message: d.statusMessage,
+            ),
+          ],
+          if (pending) ...[
           const SizedBox(height: 20),
           const Text('Avaliação do potencial do tecido', style: AppText.section),
           const SizedBox(height: 4),
@@ -169,13 +198,17 @@ class _AdminReviewScreenState extends State<AdminReviewScreen> {
           ),
           const SizedBox(height: 20),
           AppButton(
-            label: 'Aprovar e enviar instruções',
+            label: _saving ? 'A gravar…' : 'Aprovar e enviar instruções',
             icon: Icons.check,
-            onPressed: () => _finish(
-              'Pedido ${d.id} aprovado. Notificação push enviada ao doador (simulado).',
-              DonationStatus.approved,
-              'Consulte as instruções de entrega.',
-            ),
+            onPressed: _saving
+                ? null
+                : () => _finish(
+                      'Pedido ${d.id} aprovado. O doador já pode ver o QR Code de entrega.',
+                      DonationStatus.approved,
+                      _message.text.trim().isEmpty
+                          ? 'Consulte as instruções de entrega.'
+                          : _message.text.trim(),
+                    ),
           ),
           const SizedBox(height: 10),
           AppButton.secondary(
@@ -184,8 +217,12 @@ class _AdminReviewScreenState extends State<AdminReviewScreen> {
           ),
           const SizedBox(height: 4),
           Center(
-            child: AppButton.text(label: 'Não aprovar · Indicar motivo', onPressed: _reject),
+            child: AppButton.text(
+              label: 'Não aprovar · Indicar motivo',
+              onPressed: _saving ? null : _reject,
+            ),
           ),
+          ],
         ],
       ),
     );

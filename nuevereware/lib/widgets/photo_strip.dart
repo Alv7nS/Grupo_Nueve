@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 import '../theme/app_text.dart';
@@ -11,7 +13,7 @@ class PhotoStrip extends StatelessWidget {
 
   const PhotoStrip({super.key, required this.photos, this.size = 120});
 
-  static void openViewer(BuildContext context, String asset) {
+  static void openViewer(BuildContext context, String asset, {Uint8List? bytes}) {
     showDialog<void>(
       context: context,
       builder: (ctx) => Dialog(
@@ -21,7 +23,9 @@ class PhotoStrip extends StatelessWidget {
           children: [
             InteractiveViewer(
               maxScale: 4,
-              child: appImage(asset, fit: BoxFit.contain),
+              child: bytes != null
+                  ? Image.memory(bytes, fit: BoxFit.contain)
+                  : appImage(asset, fit: BoxFit.contain),
             ),
             Positioned(
               top: 4,

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 import '../utils/json_utils.dart';
@@ -25,6 +27,7 @@ class AppNotification {
 
 /// Ponto de recolha parceiro.
 class CollectionPoint {
+  final int? id; // id na base de dados (null nos dados de exemplo)
   final String name;
   final String address;
   final String postalCode;
@@ -36,6 +39,7 @@ class CollectionPoint {
   final String contact;
 
   const CollectionPoint({
+    this.id,
     required this.name,
     required this.address,
     required this.postalCode,
@@ -50,6 +54,7 @@ class CollectionPoint {
   /// Converte o JSON da API (ver API_CONTRATO.md) num CollectionPoint.
   factory CollectionPoint.fromJson(Map<String, dynamic> json) {
     return CollectionPoint(
+      id: asIntOrNull(json['id']),
       name: asString(json['nome'], ''),
       address: asString(json['morada'], ''),
       postalCode: asString(json['codigo_postal'], ''),
@@ -61,6 +66,20 @@ class CollectionPoint {
       contact: asString(json['contacto'], ''),
     );
   }
+
+  /// Cópia com a distância calculada pelo GPS (ex.: «850 m», «2,4 km»).
+  CollectionPoint withDistance(String value) => CollectionPoint(
+        id: id,
+        name: name,
+        address: address,
+        postalCode: postalCode,
+        hours: hours,
+        distance: value,
+        lat: lat,
+        lng: lng,
+        directions: directions,
+        contact: contact,
+      );
 }
 
 /// Resultado do cálculo de portes (zona, preço e prazo).
@@ -180,4 +199,29 @@ class TimelineItem {
   final TimelineState state;
 
   const TimelineItem(this.title, this.subtitle, this.state);
+}
+
+/// Fotografia escolhida na nova doação: real (câmara/galeria, em bytes)
+/// ou de exemplo (asset, só no modo de demonstração).
+class DraftPhoto {
+  final Uint8List? bytes;
+  final String? asset;
+  final String filename;
+  final String label;
+
+  DraftPhoto.fromBytes(Uint8List this.bytes, this.filename, this.label) : asset = null;
+
+  DraftPhoto.fromAsset(String this.asset, this.label)
+      : bytes = null,
+        filename = '';
+
+  bool get isReal => bytes != null;
+}
+
+/// Rascunho levado do ecrã «Nova doação» para «Rever e submeter».
+class DonationDraft {
+  final Donation donation;
+  final List<DraftPhoto> photos;
+
+  const DonationDraft(this.donation, this.photos);
 }

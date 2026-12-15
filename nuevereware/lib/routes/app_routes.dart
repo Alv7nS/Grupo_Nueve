@@ -6,10 +6,12 @@ import '../models/product.dart';
 import '../screens/admin/admin_review_screen.dart';
 import '../screens/admin/admin_shell.dart';
 import '../screens/auth/login_screen.dart';
+import '../screens/auth/splash_screen.dart';
 import '../screens/catalog/cart_screen.dart';
 import '../screens/catalog/order_confirmed_screen.dart';
 import '../screens/catalog/product_detail_screen.dart';
 import '../screens/donations/delivery_confirmed_screen.dart';
+import '../screens/donations/collection_point_picker_screen.dart';
 import '../screens/donations/delivery_instructions_screen.dart';
 import '../screens/donations/delivery_qr_screen.dart';
 import '../screens/donations/donation_approved_screen.dart';
@@ -25,17 +27,19 @@ import '../screens/shell/main_shell.dart';
 class AppRoutes {
   AppRoutes._();
 
-  static const String login = '/';
+  static const String splash = '/';
+  static const String login = '/entrar';
   static const String shell = '/app'; // argumento opcional: índice do separador (int)
 
   // Fluxo de doação
   static const String newDonation = '/doacao/nova';
-  static const String reviewDonation = '/doacao/revisao'; // Donation
+  static const String reviewDonation = '/doacao/revisao'; // DonationDraft
   static const String donationTracking = '/doacao/acompanhar'; // Donation
   static const String donationApproved = '/doacao/aprovada'; // Donation
   static const String deliveryQr = '/doacao/qr'; // DeliveryArgs
   static const String deliveryInstructions = '/doacao/instrucoes'; // DeliveryArgs
   static const String deliveryConfirmed = '/doacao/entregue'; // Donation
+  static const String collectionPoints = '/pontos-recolha'; // PointPickerArgs? (GPS)
 
   // Fluxo de compra
   static const String productDetail = '/catalogo/peca'; // Product
@@ -56,6 +60,9 @@ class AppRoutes {
     Widget page;
 
     switch (settings.name) {
+      case splash:
+        page = const SplashScreen();
+        break;
       case login:
         page = const LoginScreen();
         break;
@@ -66,7 +73,7 @@ class AppRoutes {
         page = const NewDonationScreen();
         break;
       case reviewDonation:
-        page = ReviewDonationScreen(donation: args as Donation);
+        page = ReviewDonationScreen(draft: args as DonationDraft);
         break;
       case donationTracking:
         page = DonationTrackingScreen(donation: args as Donation);
@@ -79,6 +86,11 @@ class AppRoutes {
         break;
       case deliveryInstructions:
         page = DeliveryInstructionsScreen(args: args as DeliveryArgs);
+        break;
+      case collectionPoints:
+        page = CollectionPointPickerScreen(
+          args: args is PointPickerArgs ? args : const PointPickerArgs(pickMode: false),
+        );
         break;
       case deliveryConfirmed:
         page = DeliveryConfirmedScreen(donation: args as Donation);
@@ -111,7 +123,22 @@ class AppRoutes {
         page = const LoginScreen();
     }
 
+    // Do ecrã de abertura para a entrada: transição suave (fade)
+    if (settings.name == login || settings.name == splash) {
+      return PageRouteBuilder(
+        settings: settings,
+        transitionDuration: const Duration(milliseconds: 500),
+        pageBuilder: (_, __, ___) => page,
+        transitionsBuilder: (_, animation, __, child) =>
+            FadeTransition(opacity: animation, child: child),
+      );
+    }
     return MaterialPageRoute(builder: (_) => page, settings: settings);
+  }
+
+  /// Termina a sessão e volta ao ecrã de entrada, limpando a pilha.
+  static void goToLogin(BuildContext context) {
+    Navigator.of(context).pushNamedAndRemoveUntil(login, (route) => false);
   }
 
   /// Volta ao ecrã principal num separador específico, limpando a pilha.

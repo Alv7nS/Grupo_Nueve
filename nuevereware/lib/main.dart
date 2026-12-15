@@ -4,6 +4,7 @@ import 'routes/app_routes.dart';
 import 'theme/app_theme.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
   runApp(const NueveReWareApp());
 }
 
@@ -16,7 +17,7 @@ class NueveReWareApp extends StatelessWidget {
       title: 'Nuevé ReWare',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      initialRoute: AppRoutes.login,
+      initialRoute: AppRoutes.splash,
       onGenerateRoute: AppRoutes.onGenerateRoute,
     );
   }

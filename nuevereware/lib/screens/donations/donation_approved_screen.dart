@@ -4,9 +4,11 @@ import '../../data/mock_data.dart';
 import '../../models/donation.dart';
 import '../../models/misc_models.dart';
 import '../../routes/app_routes.dart';
+import '../../services/auth_service.dart';
+import '../../services/donation_service.dart';
+import '../../services/location_service.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text.dart';
-import '../../utils/feedback.dart';
 import '../../widgets/address_shipping_form.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_card.dart';
@@ -15,6 +17,7 @@ import '../../widgets/misc_widgets.dart';
 import '../../widgets/notice_box.dart';
 import '../../widgets/page_app_bar.dart';
 import '../../widgets/segmented_tabs.dart';
+import 'collection_point_picker_screen.dart';
 
 /// Passo 4: doação aprovada — escolher forma de entrega.
 class DonationApprovedScreen extends StatefulWidget {
@@ -28,16 +31,65 @@ class DonationApprovedScreen extends StatefulWidget {
 
 class _DonationApprovedScreenState extends State<DonationApprovedScreen> {
   int _method = 0; // 0 = ponto de recolha, 1 = correio
-  int _selectedPoint = 0;
+  CollectionPoint? _point; // ponto escolhido (por omissão: o mais perto, se houver GPS)
+  bool _pointFromGps = false;
   ShippingResult? _mailShipping; // morada do doador + portes (envio por correio)
 
-  bool get _canContinue => _method == 0 || _mailShipping != null;
+  @override
+  void initState() {
+    super.initState();
+    if (MockData.collectionPoints.isNotEmpty) _point = MockData.collectionPoints.first;
+    _suggestNearest();
+  }
+
+  /// Se a app já tiver autorização de localização, sugere o ponto mais perto
+  /// (sem mostrar pedidos de permissão neste ecrã).
+  Future<void> _suggestNearest() async {
+    final me = await LocationService.positionIfAllowed();
+    if (me == null || !mounted || MockData.collectionPoints.isEmpty) return;
+    final sorted = LocationService.sortByDistance(me, MockData.collectionPoints);
+    setState(() {
+      _point = sorted.first;
+      _pointFromGps = true;
+    });
+  }
+
+  /// Abre o ecrã com GPS, pesquisa e mapa para escolher o ponto.
+  Future<void> _choosePoint() async {
+    final chosen = await Navigator.pushNamed(
+      context,
+      AppRoutes.collectionPoints,
+      arguments: PointPickerArgs(selected: _point),
+    );
+    if (chosen is CollectionPoint && mounted) {
+      setState(() {
+        _point = chosen;
+        _pointFromGps = chosen.distance != '—' && LocationService.lastPosition != null;
+      });
+    }
+  }
+
+  /// Guarda no servidor o ponto escolhido (o gestor fica a saber onde vai chegar).
+  void _savePointOnServer() {
+    final p = _point;
+    if (_method != 0 || p?.id == null || !AuthService.isOnline) return;
+    DonationService.choosePoint(widget.donation, p!).catchError((_) => widget.donation);
+  }
+
+  /// Segue para o QR Code: no ponto de recolha é mostrado ao operador;
+  /// no envio por correio serve de guia (imprimir e pôr na embalagem).
+  void _continue() {
+    _savePointOnServer();
+    Navigator.pushNamed(context, AppRoutes.deliveryQr, arguments: _args);
+  }
+
+  bool get _canContinue => _method == 0 ? _point != null : _mailShipping != null;
 
   String _eur(double v) => '${v.toStringAsFixed(2).replaceAll('.', ',')} €';
 
   DeliveryArgs get _args => DeliveryArgs(
         donation: widget.donation,
-        point: _method == 0 ? MockData.collectionPoints[_selectedPoint] : MockData.warehouse,
+        point: _method == 0 ? (_point ?? MockData.warehouse) : MockData.warehouse,
         byMail: _method == 1,
         shipping: _method == 1 ? _mailShipping : null,
       );
@@ -72,35 +124,35 @@ class _DonationApprovedScreenState extends State<DonationApprovedScreen> {
           ),
           const SizedBox(height: 14),
           if (_method == 0) ...[
-            const Text('Pontos de recolha próximos', style: AppText.label),
+            Text(
+              _pointFromGps ? 'Ponto de recolha mais perto de si' : 'Ponto de recolha',
+              style: AppText.label,
+            ),
             const SizedBox(height: 8),
-            // Coleção dinâmica de pontos de recolha (no futuro: GPS + mapa).
-            ListView.separated(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: MockData.collectionPoints.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 10),
-              itemBuilder: (context, i) {
-                final p = MockData.collectionPoints[i];
-                return SelectableCard(
-                  selected: i == _selectedPoint,
-                  onTap: () => setState(() => _selectedPoint = i),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(child: Text(p.name, style: AppText.cardTitle)),
-                          Text(p.distance, style: AppText.small),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      Text(p.address, style: AppText.body),
-                      Text(p.hours, style: AppText.small),
-                    ],
-                  ),
-                );
-              },
+            if (_point != null)
+              SelectableCard(
+                selected: true,
+                onTap: _choosePoint,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(child: Text(_point!.name, style: AppText.cardTitle)),
+                        if (_pointFromGps) Text(_point!.distance, style: AppText.small),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(_point!.address, style: AppText.body),
+                    Text(_point!.hours, style: AppText.small),
+                  ],
+                ),
+              ),
+            const SizedBox(height: 10),
+            AppButton.secondary(
+              label: 'Procurar pontos perto de mim',
+              icon: Icons.near_me_outlined,
+              onPressed: _choosePoint,
             ),
             const SizedBox(height: 6),
             Align(
@@ -149,10 +201,16 @@ class _DonationApprovedScreenState extends State<DonationApprovedScreen> {
                       value: '${_eur(_mailShipping!.quote.price)} · ${_mailShipping!.quote.eta}',
                     ),
                     const SizedBox(height: 6),
-                    AppButton.secondary(
-                      label: 'Gerar guia de envio',
-                      icon: Icons.description_outlined,
-                      onPressed: () => showSimulated(context, 'Geração da guia de envio'),
+                    AppButton(
+                      label: 'Concluir pedido de envio',
+                      icon: Icons.check,
+                      onPressed: _continue,
+                    ),
+                    const SizedBox(height: 6),
+                    const Text(
+                      'A seguir aparece o QR Code da doação: imprima-o (ou escreva a '
+                      'referência) e coloque-o dentro da embalagem.',
+                      style: AppText.small,
                     ),
                   ],
                 ),
@@ -164,7 +222,7 @@ class _DonationApprovedScreenState extends State<DonationApprovedScreen> {
           const SizedBox(height: 12),
           ChecklistItem(
             title: 'Separe a peça aprovada',
-            subtitle: 'Entregue apenas a ${d.garment.toLowerCase()} indicada no pedido.',
+            subtitle: 'Entregue apenas a peça indicada no pedido (${d.garment.toLowerCase()}).',
             done: true,
           ),
           ChecklistItem(
@@ -173,24 +231,22 @@ class _DonationApprovedScreenState extends State<DonationApprovedScreen> {
           ),
           ChecklistItem(
             title: _method == 0 ? 'Apresente o seu QR Code' : 'Inclua o QR Code impresso',
-            subtitle: 'O operador lê o código e confirma a receção.',
+            subtitle: _method == 0
+                ? 'O operador lê o código e confirma a receção.'
+                : 'A equipa lê o código quando a encomenda chegar ao armazém.',
           ),
           const SizedBox(height: 6),
           AppButton(
-            label: 'Apresentar QR Code de entrega',
-            icon: Icons.qr_code_2,
-            onPressed: _canContinue
-                ? () => Navigator.pushNamed(
-                      context,
-                      AppRoutes.deliveryQr,
-                      arguments: _args,
-                    )
-                : null,
+            label: _method == 0 ? 'Apresentar QR Code de entrega' : 'Concluir pedido de envio',
+            icon: _method == 0 ? Icons.qr_code_2 : Icons.check,
+            onPressed: _canContinue ? _continue : null,
           ),
           if (!_canContinue) ...[
             const SizedBox(height: 6),
-            const Text(
-              'Indique a sua morada e calcule o frete para continuar.',
+            Text(
+              _method == 0
+                  ? 'Escolha um ponto de recolha para continuar.'
+                  : 'Indique a sua morada e calcule o frete para continuar.',
               style: AppText.small,
               textAlign: TextAlign.center,
             ),

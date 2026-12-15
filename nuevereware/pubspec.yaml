@@ -1,7 +1,7 @@
 name: nueve_reware
-description: Protótipo funcional da aplicação Nuevé ReWare (G03) — upcycling têxtil e moda sustentável.
+description: Versão beta da aplicação Nuevé ReWare (G03) — upcycling têxtil e moda sustentável.
 publish_to: 'none'
-version: 0.1.0+1
+version: 0.9.1+3
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -9,9 +9,16 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  flutter_map: ^7.0.2   # mapa OpenStreetMap (instruções de entrega)
+  flutter_map: ^7.0.2   # mapa OpenStreetMap (pontos de recolha e instruções)
   latlong2: ^0.9.1      # coordenadas para o flutter_map
   http: ^1.2.2          # pedidos à API REST (Node.js)
+  http_parser: ^4.0.2   # tipo das imagens no envio (multipart)
+  shared_preferences: ^2.3.2  # guardar a sessão (token) no telemóvel
+  image_picker: ^1.1.2  # câmara e galeria
+  qr_flutter: ^4.1.0    # gerar o QR Code de entrega
+  mobile_scanner: ^6.0.2  # ler QR Codes com a câmara (gestor)
+  geolocator: ^13.0.2   # GPS: localização do utilizador (pontos de recolha perto)
+  url_launcher: ^6.3.1  # abrir o Google Maps com o caminho até ao ponto
 
 dev_dependencies:
   flutter_test:
@@ -22,3 +29,4 @@ flutter:
   assets:
     - assets/images/donations/
     - assets/images/products/
+    - assets/images/brand/

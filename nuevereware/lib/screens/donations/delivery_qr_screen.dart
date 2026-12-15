@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../data/mock_data.dart';
 import '../../models/donation.dart';
 import '../../models/misc_models.dart';
 import '../../routes/app_routes.dart';
+import '../../services/api_client.dart';
+import '../../services/auth_service.dart';
 import '../../services/donation_service.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text.dart';
+import '../../utils/feedback.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/fake_qr_code.dart';
@@ -17,14 +21,95 @@ import '../../widgets/page_app_bar.dart';
 import '../../widgets/status_badge.dart';
 
 /// Passo 5: QR Code único a apresentar ao operador do ponto de recolha.
-class DeliveryQrScreen extends StatelessWidget {
+///
+/// O código (UUID gerado pelo servidor quando a doação é aprovada) é lido
+/// pelo gestor na app; o servidor marca a doação como «Entregue» e atribui
+/// os pontos. O doador toca em «Atualizar estado» para ver a confirmação.
+class DeliveryQrScreen extends StatefulWidget {
   final DeliveryArgs args;
 
   const DeliveryQrScreen({super.key, required this.args});
 
   @override
+  State<DeliveryQrScreen> createState() => _DeliveryQrScreenState();
+}
+
+class _DeliveryQrScreenState extends State<DeliveryQrScreen> {
+  late Donation _donation = widget.args.donation;
+  bool _checking = false;
+
+  DeliveryArgs get args => widget.args;
+
+  @override
+  void initState() {
+    super.initState();
+    // Se a doação veio sem código (lista antiga), pede a versão atual.
+    if (AuthService.isOnline && _donation.qrCode == null) _refresh(silent: true);
+  }
+
+  Future<void> _refresh({bool silent = false}) async {
+    if (!AuthService.isOnline) return;
+    setState(() => _checking = true);
+    try {
+      final d = await DonationService.fetchOne(_donation);
+      if (!mounted) return;
+      setState(() => _donation = d);
+      if (d.status == DonationStatus.delivered) {
+        await AuthService.refreshMe();
+        if (!mounted) return;
+        Navigator.pushNamedAndRemoveUntil(
+          context,
+          AppRoutes.deliveryConfirmed,
+          ModalRoute.withName(AppRoutes.shell),
+          arguments: d,
+        );
+      } else if (!silent) {
+        showInfo(context, 'Ainda não foi validada. Mostre o código ao operador.');
+      }
+    } on ApiException catch (e) {
+      if (mounted && !silent) showInfo(context, e.message);
+    } finally {
+      if (mounted) setState(() => _checking = false);
+    }
+  }
+
+  void _simulateDemo() {
+    final donation = _donation;
+    final delivered = MockData.updateDonation(donation.copyWith(
+      status: DonationStatus.delivered,
+      statusMessage: 'Tecido recebido. Preparação em curso.',
+    ));
+    MockData.addPoints(donation.donorEmail, 120, 'Entrega validada · ${donation.id}');
+    Navigator.pushNamedAndRemoveUntil(
+      context,
+      AppRoutes.deliveryConfirmed,
+      ModalRoute.withName(AppRoutes.shell),
+      arguments: delivered,
+    );
+  }
+
+  Widget _qr() {
+    final code = _donation.qrCode;
+    if (code == null || code.isEmpty) {
+      // Modo de demonstração (ou código ainda a carregar)
+      return FakeQrCode(data: 'NUEVE-${_donation.id}', size: 200);
+    }
+    return QrImageView(
+      data: 'NUEVE:$code',
+      size: 220,
+      backgroundColor: Colors.white,
+      eyeStyle: const QrEyeStyle(eyeShape: QrEyeShape.square, color: AppColors.text),
+      dataModuleStyle: const QrDataModuleStyle(
+        dataModuleShape: QrDataModuleShape.square,
+        color: AppColors.text,
+      ),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final donation = args.donation;
+    final donation = _donation;
+    final realCode = donation.qrCode != null && donation.qrCode!.isNotEmpty;
     return Scaffold(
       appBar: const PageAppBar(title: 'QR Code de entrega'),
       body: ListView(
@@ -45,11 +130,22 @@ class DeliveryQrScreen extends StatelessWidget {
                   foreground: Colors.white,
                 ),
                 const SizedBox(height: 16),
-                FakeQrCode(data: 'NUEVE-${donation.id}', size: 200),
+                _qr(),
                 const SizedBox(height: 12),
                 Text(donation.id, style: AppText.title),
                 const SizedBox(height: 4),
-                const Text('Código ilustrativo · Não utilizável', style: AppText.small),
+                if (realCode)
+                  // Se a câmara do operador falhar, o código pode ser escrito à mão.
+                  SelectableText(
+                    donation.qrCode!,
+                    textAlign: TextAlign.center,
+                    style: AppText.small,
+                  )
+                else
+                  Text(
+                    AuthService.isOnline ? 'A carregar o código…' : 'Código de demonstração',
+                    style: AppText.small,
+                  ),
               ],
             ),
           ),
@@ -85,28 +181,18 @@ class DeliveryQrScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          AppButton.text(
-            label: 'Simular leitura pelo operador (demo)',
-            expanded: true,
-            onPressed: () {
-              final delivered = MockData.updateDonation(donation.copyWith(
-                status: DonationStatus.delivered,
-                statusMessage: 'Tecido recebido. Preparação em curso.',
-              ));
-              DonationService.pushStatus(delivered); // PATCH /doacoes/:id/estado
-              MockData.addPoints(
-                donation.donorEmail,
-                120,
-                'Entrega validada · ${donation.id}',
-              );
-              Navigator.pushNamedAndRemoveUntil(
-                context,
-                AppRoutes.deliveryConfirmed,
-                ModalRoute.withName(AppRoutes.shell),
-                arguments: delivered,
-              );
-            },
-          ),
+          if (AuthService.isOnline)
+            AppButton(
+              label: _checking ? 'A verificar…' : 'Já entreguei · Atualizar estado',
+              icon: Icons.refresh,
+              onPressed: _checking ? null : () => _refresh(),
+            )
+          else
+            AppButton.text(
+              label: 'Simular leitura pelo operador (demo)',
+              expanded: true,
+              onPressed: _simulateDemo,
+            ),
         ],
       ),
     );

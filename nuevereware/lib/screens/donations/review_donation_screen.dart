@@ -2,14 +2,17 @@ import 'package:flutter/material.dart';
 
 import '../../data/mock_data.dart';
 import '../../models/donation.dart';
+import '../../models/misc_models.dart';
 import '../../routes/app_routes.dart';
 import '../../services/api_client.dart';
+import '../../services/auth_service.dart';
 import '../../services/donation_service.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text.dart';
 import '../../utils/feedback.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_card.dart';
+import '../../widgets/garment_placeholder.dart';
 import '../../widgets/info_row.dart';
 import '../../widgets/misc_widgets.dart';
 import '../../widgets/notice_box.dart';
@@ -18,9 +21,9 @@ import '../../widgets/photo_strip.dart';
 
 /// Passo 2 do fluxo de doação: rever dados e submeter o pedido.
 class ReviewDonationScreen extends StatefulWidget {
-  final Donation donation;
+  final DonationDraft draft;
 
-  const ReviewDonationScreen({super.key, required this.donation});
+  const ReviewDonationScreen({super.key, required this.draft});
 
   @override
   State<ReviewDonationScreen> createState() => _ReviewDonationScreenState();
@@ -33,32 +36,71 @@ class _ReviewDonationScreenState extends State<ReviewDonationScreen> {
 
   bool get _submitted => _created != null;
 
-  /// POST /doacoes. Sem ligação ao servidor, guarda a doação só em memória.
+  /// Envia as fotografias (POST /doacoes/fotografias) e depois a doação
+  /// (POST /doacoes). No modo de demonstração fica só na memória da app.
   Future<void> _submit() async {
+    if (!AuthService.isOnline) {
+      _saveDemo();
+      return;
+    }
     setState(() => _sending = true);
     try {
-      final created = await DonationService.create(widget.donation);
+      final created = await DonationService.create(widget.draft);
       if (!mounted) return;
       setState(() => _created = created);
     } on ApiException catch (e) {
       if (!mounted) return;
-      if (e.isConnectionError) {
-        MockData.donations.insert(0, widget.donation);
-        MockData.pendingReview.insert(0, widget.donation);
-        MockData.notifyChanged();
-        setState(() => _created = widget.donation);
-        showInfo(context, '${e.message} Doação guardada só neste dispositivo.');
-      } else {
-        showInfo(context, e.message);
-      }
+      showInfo(
+        context,
+        e.isConnectionError
+            ? '${e.message} Verifique a ligação e tente novamente.'
+            : e.message,
+      );
     } finally {
       if (mounted) setState(() => _sending = false);
     }
   }
 
+  void _saveDemo() {
+    final assets = [
+      for (final p in widget.draft.photos)
+        if (p.asset != null) p.asset!,
+    ];
+    final local = widget.draft.donation.copyWith(photos: assets);
+    MockData.donations.insert(0, local);
+    MockData.pendingReview.insert(0, local);
+    MockData.notifyChanged();
+    setState(() => _created = local);
+  }
+
+  /// Fotografias do rascunho (ainda no telemóvel).
+  Widget _draftPhotos() {
+    final photos = widget.draft.photos;
+    return SizedBox(
+      height: 110,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: photos.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        itemBuilder: (context, i) => SizedBox(
+          width: 110,
+          child: GestureDetector(
+            onTap: () => PhotoStrip.openViewer(context, photos[i].asset ?? '', bytes: photos[i].bytes),
+            child: GarmentPlaceholder(
+              image: photos[i].asset,
+              bytes: photos[i].bytes,
+              caption: 'Foto ${i + 1}',
+              height: 110,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final d = _created ?? widget.donation;
+    final d = _created ?? widget.draft.donation;
 
     return Scaffold(
       appBar: const PageAppBar(title: 'Rever e submeter'),
@@ -77,7 +119,10 @@ class _ReviewDonationScreenState extends State<ReviewDonationScreen> {
               children: [
                 Text(d.garment, style: AppText.section),
                 const SizedBox(height: 12),
-                PhotoStrip(photos: d.photos, size: 110),
+                if (_submitted && d.photos.isNotEmpty)
+                  PhotoStrip(photos: d.photos, size: 110)
+                else
+                  _draftPhotos(),
                 const SizedBox(height: 12),
                 InfoRow(label: 'Categoria', value: d.category),
                 InfoRow(label: 'Estado', value: d.condition),
@@ -107,7 +152,7 @@ class _ReviewDonationScreenState extends State<ReviewDonationScreen> {
             ),
             const SizedBox(height: 8),
             AppButton(
-              label: _sending ? 'A enviar…' : 'Confirmar submissão',
+              label: _sending ? 'A enviar fotografias e dados…' : 'Confirmar submissão',
               onPressed: _accepted && !_sending ? _submit : null,
             ),
             const SizedBox(height: 10),

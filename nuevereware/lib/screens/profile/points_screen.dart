@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../data/mock_data.dart';
+import '../../services/auth_service.dart';
+import '../../services/points_service.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text.dart';
 import '../../utils/feedback.dart';
@@ -9,17 +11,53 @@ import '../../widgets/page_app_bar.dart';
 import '../../widgets/section_header.dart';
 
 /// Pontos acumulados por doações validadas e recompensas disponíveis (RF05).
-class PointsScreen extends StatelessWidget {
+/// Saldo e histórico vêm de GET /utilizadores/me/pontos.
+class PointsScreen extends StatefulWidget {
   const PointsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final points = MockData.currentUser.points;
-    const nextGoal = 450;
+  State<PointsScreen> createState() => _PointsScreenState();
+}
 
+class _PointsScreenState extends State<PointsScreen> {
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    if (!AuthService.isOnline) return;
+    try {
+      await PointsService.fetchMine();
+      await AuthService.refreshMe();
+    } catch (_) {
+      // sem rede: mostra os últimos valores conhecidos
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       appBar: const PageAppBar(title: 'Pontos e descontos'),
-      body: ListView(
+      body: ValueListenableBuilder<int>(
+        valueListenable: MockData.changes,
+        builder: (context, _, __) => RefreshIndicator(
+          color: AppColors.green,
+          onRefresh: _load,
+          child: _body(context),
+        ),
+      ),
+    );
+  }
+
+  Widget _body(BuildContext context) {
+    final points = MockData.currentUser.points;
+    const nextGoal = 450;
+    final missing = nextGoal - points;
+
+    return ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
         children: [
           Container(
@@ -46,7 +84,7 @@ class PointsScreen extends StatelessWidget {
                 ClipRRect(
                   borderRadius: BorderRadius.circular(6),
                   child: LinearProgressIndicator(
-                    value: points / nextGoal,
+                    value: (points / nextGoal).clamp(0.0, 1.0).toDouble(),
                     minHeight: 8,
                     backgroundColor: AppColors.greenDark,
                     color: AppColors.terracottaLight,
@@ -54,7 +92,9 @@ class PointsScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Faltam ${nextGoal - points} pontos para 10 € de desconto',
+                  missing > 0
+                      ? 'Faltam $missing pontos para 10 € de desconto'
+                      : 'Já pode trocar pontos por 10 € de desconto',
                   style: const TextStyle(color: Colors.white, fontSize: 13),
                 ),
               ],
@@ -62,8 +102,7 @@ class PointsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           const Text(
-            'Ganha pontos sempre que uma doação é validada no ponto de recolha. '
-            'Regras e valores ilustrativos.',
+            'Ganha 120 pontos sempre que uma doação é validada no ponto de recolha.',
             style: AppText.small,
           ),
           const SizedBox(height: 12),
@@ -92,7 +131,10 @@ class PointsScreen extends StatelessWidget {
                     ),
                     TextButton(
                       onPressed: canRedeem
-                          ? () => showInfo(context, 'Cupão «${r.title}» gerado (simulado).')
+                          ? () => showInfo(
+                                context,
+                                'A troca de pontos por cupões chega numa próxima versão.',
+                              )
                           : null,
                       child: Text(canRedeem ? 'Trocar' : 'Bloqueado'),
                     ),
@@ -134,7 +176,6 @@ class PointsScreen extends StatelessWidget {
             ),
           ),
         ],
-      ),
     );
   }
 }

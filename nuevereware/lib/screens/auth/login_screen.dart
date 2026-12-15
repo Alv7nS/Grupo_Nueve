@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../data/mock_data.dart';
+import '../../models/app_user.dart';
 import '../../routes/app_routes.dart';
 import '../../services/api_client.dart';
+import '../../services/api_config.dart';
 import '../../services/auth_service.dart';
+import '../../services/session_store.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text.dart';
 import '../../utils/feedback.dart';
@@ -12,8 +14,9 @@ import '../../widgets/form_fields.dart';
 import '../../widgets/notice_box.dart';
 import '../../widgets/segmented_tabs.dart';
 
-/// Ecrã de entrada: iniciar sessão / criar conta (via API REST, com modo
-/// de demonstração quando o servidor não está disponível).
+/// Ecrã de entrada: iniciar sessão / criar conta no servidor (API REST).
+/// Permite escolher o endereço do servidor e, se não houver ligação,
+/// experimentar a app em modo de demonstração.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -43,12 +46,88 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _enterApp() {
-    Navigator.pushReplacementNamed(context, AppRoutes.shell, arguments: 0);
+  /// Gestores vão para a área do gestor; os restantes para a app.
+  void _enterApp(AppUser user) {
+    if (user.isManager) {
+      Navigator.pushReplacementNamed(context, AppRoutes.admin);
+    } else {
+      Navigator.pushReplacementNamed(context, AppRoutes.shell, arguments: 0);
+    }
   }
 
-  /// Login na API. Se o servidor não estiver acessível, entra em modo de
-  /// demonstração com dados de exemplo (para a app nunca ficar bloqueada).
+  /// Sem ligação: explica e deixa escolher o servidor ou o modo de demonstração.
+  Future<void> _connectionProblem(String message) async {
+    final choice = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Sem ligação ao servidor'),
+        content: Text(
+          '$message\n\nConfirme que o servidor está ligado e que o telemóvel está '
+          'na mesma rede Wi-Fi. Também pode experimentar a app com dados de exemplo.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, 'server'), child: const Text('Alterar servidor')),
+          TextButton(onPressed: () => Navigator.pop(ctx, 'demo'), child: const Text('Modo demonstração')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Fechar')),
+        ],
+      ),
+    );
+    if (!mounted) return;
+    if (choice == 'server') await _editServer();
+    if (choice == 'demo') _startDemo();
+  }
+
+  void _startDemo() {
+    final email = _tab == 0 ? _loginEmail.text : _registerEmail.text;
+    final user = AuthService.startDemo(email.trim().isEmpty ? 'visitante@exemplo.pt' : email);
+    showInfo(context, 'Modo de demonstração: os dados são de exemplo e não são guardados.');
+    _enterApp(user);
+  }
+
+  /// Endereço do servidor (ex.: http://192.168.1.20:3000), guardado no telemóvel.
+  Future<void> _editServer() async {
+    final controller = TextEditingController(text: ApiConfig.baseUrl);
+    final url = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Endereço do servidor'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'No telemóvel use o IP do computador onde corre o servidor, '
+              'por exemplo http://192.168.1.20:3000.',
+              style: AppText.small,
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: controller,
+              keyboardType: TextInputType.url,
+              autocorrect: false,
+              decoration: const InputDecoration(hintText: 'http://IP-do-computador:3000'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, ''), child: const Text('Repor')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Navigator.pop(ctx, controller.text), child: const Text('Guardar')),
+        ],
+      ),
+    );
+    if (url == null) return;
+    final value = url.trim();
+    if (value.isNotEmpty && !value.startsWith('http://') && !value.startsWith('https://')) {
+      if (mounted) showInfo(context, 'O endereço tem de começar por http:// ou https://');
+      return;
+    }
+    ApiConfig.customUrl = value.isEmpty ? null : value;
+    await SessionStore.saveServer(ApiConfig.customUrl);
+    if (mounted) setState(() {});
+  }
+
+  /// Login no servidor (POST /auth/login).
   Future<void> _login() async {
     if (_loginEmail.text.trim().isEmpty || _loginPassword.text.isEmpty) {
       showInfo(context, 'Preencha o e-mail e a palavra-passe.');
@@ -56,15 +135,13 @@ class _LoginScreenState extends State<LoginScreen> {
     }
     setState(() => _loading = true);
     try {
-      await AuthService.login(_loginEmail.text, _loginPassword.text);
+      final user = await AuthService.login(_loginEmail.text, _loginPassword.text);
       if (!mounted) return;
-      _enterApp();
+      _enterApp(user);
     } on ApiException catch (e) {
       if (!mounted) return;
       if (e.isConnectionError) {
-        MockData.login(_loginEmail.text);
-        showInfo(context, '${e.message} A entrar em modo de demonstração.');
-        _enterApp();
+        await _connectionProblem(e.message);
       } else {
         showInfo(context, e.statusCode == 401 ? 'E-mail ou palavra-passe incorretos.' : e.message);
       }
@@ -86,20 +163,18 @@ class _LoginScreenState extends State<LoginScreen> {
     }
     setState(() => _loading = true);
     try {
-      await AuthService.register(
+      final user = await AuthService.register(
         _registerName.text,
         _registerEmail.text,
         _registerPassword.text,
       );
       if (!mounted) return;
-      showInfo(context, 'Conta criada. Bem-vindo, ${MockData.currentUser.firstName}!');
-      _enterApp();
+      showInfo(context, 'Conta criada. Bem-vindo, ${user.firstName}!');
+      _enterApp(user);
     } on ApiException catch (e) {
       if (!mounted) return;
       if (e.isConnectionError) {
-        MockData.register(_registerName.text, _registerEmail.text);
-        showInfo(context, '${e.message} Conta criada só neste dispositivo (demonstração).');
-        _enterApp();
+        await _connectionProblem(e.message);
       } else {
         showInfo(context, e.statusCode == 409 ? 'Já existe uma conta com este e-mail.' : e.message);
       }
@@ -132,18 +207,7 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
             const SizedBox(height: 20),
             if (_tab == 0) ..._loginFields() else ..._registerFields(),
-            const SizedBox(height: 16),
-            Center(
-              child: AppButton.text(
-                label: 'Explorar catálogo sem iniciar sessão',
-                onPressed: () => Navigator.pushReplacementNamed(
-                  context,
-                  AppRoutes.shell,
-                  arguments: 2,
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 24),
             const NoticeBox(
               icon: Icons.shield_outlined,
               title: 'Os seus dados, protegidos',
@@ -153,10 +217,17 @@ class _LoginScreenState extends State<LoginScreen> {
             const SizedBox(height: 16),
             Center(
               child: TextButton.icon(
-                onPressed: () => Navigator.pushReplacementNamed(context, AppRoutes.admin),
-                icon: const Icon(Icons.admin_panel_settings_outlined, size: 18),
-                label: const Text('Entrar como gestor (demo)'),
+                onPressed: _editServer,
+                icon: const Icon(Icons.settings_ethernet, size: 18),
+                label: Text('Servidor: ${ApiConfig.baseUrl}'),
                 style: TextButton.styleFrom(foregroundColor: AppColors.textMuted),
+              ),
+            ),
+            Center(
+              child: TextButton(
+                onPressed: _startDemo,
+                style: TextButton.styleFrom(foregroundColor: AppColors.textMuted),
+                child: const Text('Experimentar sem servidor (modo demonstração)'),
               ),
             ),
             const SizedBox(height: 8),

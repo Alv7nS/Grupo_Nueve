@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../data/mock_data.dart';
 import '../../models/app_user.dart';
 import '../../routes/app_routes.dart';
+import '../../services/auth_service.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text.dart';
 import '../../utils/feedback.dart';
@@ -30,10 +31,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
           TextButton(
-            onPressed: () => Navigator.of(ctx).pushNamedAndRemoveUntil(
-              AppRoutes.login,
-              (route) => false,
-            ),
+            onPressed: () async {
+              Navigator.pop(ctx);
+              await AuthService.logout(); // apaga o token guardado no telemóvel
+              if (mounted) AppRoutes.goToLogin(context);
+            },
             child: const Text('Terminar sessão'),
           ),
         ],
@@ -131,6 +133,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 const Divider(height: 1),
                 MenuTile(
+                  icon: Icons.near_me_outlined,
+                  title: 'Pontos de recolha perto de mim',
+                  subtitle: 'GPS, mapa e como chegar',
+                  onTap: () => Navigator.pushNamed(context, AppRoutes.collectionPoints),
+                ),
+                const Divider(height: 1),
+                MenuTile(
                   icon: Icons.receipt_long_outlined,
                   title: 'As minhas encomendas',
                   subtitle: orders == 0
@@ -197,13 +206,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
             padding: EdgeInsets.zero,
             child: Column(
               children: [
-                MenuTile(
-                  icon: Icons.admin_panel_settings_outlined,
-                  title: 'Área do gestor (demo)',
-                  subtitle: 'Triagem, leitura de QR e tecidos',
-                  onTap: () => Navigator.pushNamed(context, AppRoutes.admin),
-                ),
-                const Divider(height: 1),
+                if (user.isManager) ...[
+                  MenuTile(
+                    icon: Icons.admin_panel_settings_outlined,
+                    title: 'Área do gestor',
+                    subtitle: 'Triagem, leitura de QR e tecidos',
+                    onTap: () => Navigator.pushNamed(context, AppRoutes.admin),
+                  ),
+                  const Divider(height: 1),
+                ],
                 MenuTile(
                   icon: Icons.logout,
                   title: 'Terminar sessão',

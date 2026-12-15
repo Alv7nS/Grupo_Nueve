@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../data/mock_data.dart';
 import '../../models/donation.dart';
 import '../../models/misc_models.dart';
 import '../../routes/app_routes.dart';
+import '../../services/auth_service.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text.dart';
 import '../../utils/feedback.dart';
@@ -17,9 +19,9 @@ import '../../widgets/status_badge.dart';
 
 /// Passo 1 do fluxo de doação: fotografias e descrição da peça.
 ///
-/// A câmara é SIMULADA: o botão abre uma «galeria» com fotografias de
-/// exemplo de roupa danificada. A primeira fotografia escolhida pré-preenche
-/// o formulário, como faria no futuro o reconhecimento de imagem.
+/// As fotografias vêm da câmara ou da galeria do telemóvel (image_picker)
+/// e são enviadas para o servidor no passo de revisão. No modo de
+/// demonstração também se podem usar fotografias de exemplo.
 class NewDonationScreen extends StatefulWidget {
   const NewDonationScreen({super.key});
 
@@ -30,7 +32,8 @@ class NewDonationScreen extends StatefulWidget {
 class _NewDonationScreenState extends State<NewDonationScreen> {
   static const int _maxPhotos = 4;
 
-  final List<SamplePhoto> _photos = [];
+  final List<DraftPhoto> _photos = [];
+  final ImagePicker _picker = ImagePicker();
   bool _prefilled = false;
 
   String _category = MockData.categories.first;
@@ -46,8 +49,103 @@ class _NewDonationScreenState extends State<NewDonationScreen> {
     super.dispose();
   }
 
-  void _addPhoto(SamplePhoto photo) {
-    if (_photos.length >= _maxPhotos) {
+  int get _freeSlots => _maxPhotos - _photos.length;
+
+  /// Câmara ou galeria do telemóvel. As imagens são reduzidas (1600 px,
+  /// qualidade 80) para o envio ser rápido.
+  Future<void> _pickReal(ImageSource source) async {
+    if (_freeSlots <= 0) {
+      showInfo(context, 'Máximo de $_maxPhotos fotografias por peça.');
+      return;
+    }
+    try {
+      final List<XFile> files;
+      if (source == ImageSource.camera) {
+        final shot = await _picker.pickImage(
+          source: ImageSource.camera,
+          maxWidth: 1600,
+          maxHeight: 1600,
+          imageQuality: 80,
+        );
+        files = shot == null ? [] : [shot];
+      } else {
+        files = await _picker.pickMultiImage(
+          maxWidth: 1600,
+          maxHeight: 1600,
+          imageQuality: 80,
+        );
+      }
+      if (files.isEmpty || !mounted) return;
+
+      final accepted = files.take(_freeSlots).toList();
+      final added = <DraftPhoto>[];
+      for (final f in accepted) {
+        final bytes = await f.readAsBytes();
+        final name = f.name.isNotEmpty ? f.name : 'foto_${DateTime.now().millisecondsSinceEpoch}.jpg';
+        added.add(DraftPhoto.fromBytes(bytes, name, 'Foto ${_photos.length + added.length + 1}'));
+      }
+      if (!mounted) return;
+      setState(() => _photos.addAll(added));
+      if (files.length > accepted.length) {
+        showInfo(context, 'Só foram adicionadas ${accepted.length} (máximo $_maxPhotos).');
+      }
+    } catch (e) {
+      if (!mounted) return;
+      showInfo(
+        context,
+        source == ImageSource.camera
+            ? 'Não foi possível abrir a câmara. Verifique as permissões da app.'
+            : 'Não foi possível abrir a galeria. Verifique as permissões da app.',
+      );
+    }
+  }
+
+  /// Escolher a origem: câmara, galeria ou (modo demonstração) exemplos.
+  Future<void> _choosePhotoSource() async {
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: AppColors.cream,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_camera_outlined),
+              title: const Text('Tirar fotografia'),
+              onTap: () => Navigator.pop(ctx, 'camera'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: const Text('Escolher da galeria'),
+              subtitle: Text('Até $_freeSlots imagens'),
+              onTap: () => Navigator.pop(ctx, 'gallery'),
+            ),
+            if (!AuthService.isOnline)
+              ListTile(
+                leading: const Icon(Icons.collections_outlined),
+                title: const Text('Fotografias de exemplo'),
+                subtitle: const Text('Modo de demonstração'),
+                onTap: () => Navigator.pop(ctx, 'samples'),
+              ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+    if (!mounted || choice == null) return;
+    switch (choice) {
+      case 'camera':
+        await _pickReal(ImageSource.camera);
+      case 'gallery':
+        await _pickReal(ImageSource.gallery);
+      case 'samples':
+        await _openSamples();
+    }
+  }
+
+  void _addSample(SamplePhoto photo) {
+    if (_freeSlots <= 0) {
       showInfo(context, 'Máximo de $_maxPhotos fotografias por peça.');
       return;
     }
@@ -56,7 +154,7 @@ class _NewDonationScreenState extends State<NewDonationScreen> {
       return;
     }
     setState(() {
-      _photos.add(photo);
+      _photos.add(DraftPhoto.fromAsset(photo.asset, photo.label));
       // Pré-preenchimento a partir da primeira fotografia «principal».
       if (!_prefilled && photo.category != null) {
         _prefilled = true;
@@ -71,7 +169,7 @@ class _NewDonationScreenState extends State<NewDonationScreen> {
     });
   }
 
-  Future<void> _openCamera() async {
+  Future<void> _openSamples() async {
     final picked = await showModalBottomSheet<SamplePhoto>(
       context: context,
       isScrollControlled: true,
@@ -80,8 +178,7 @@ class _NewDonationScreenState extends State<NewDonationScreen> {
       builder: (ctx) => const _SampleGallerySheet(),
     );
     if (picked != null && mounted) {
-      _addPhoto(picked);
-      showInfo(context, 'Fotografia «${picked.label}» adicionada (câmara simulada).');
+      _addSample(picked);
     }
   }
 
@@ -103,9 +200,13 @@ class _NewDonationScreenState extends State<NewDonationScreen> {
       donorEmail: MockData.currentUser.email,
       status: DonationStatus.inReview,
       statusMessage: 'A equipa está a analisar as fotografias.',
-      photos: _photos.map((p) => p.asset).toList(),
+      photos: const [],
     );
-    Navigator.pushNamed(context, AppRoutes.reviewDonation, arguments: draft);
+    Navigator.pushNamed(
+      context,
+      AppRoutes.reviewDonation,
+      arguments: DonationDraft(draft, List.of(_photos)),
+    );
   }
 
   @override
@@ -130,7 +231,7 @@ class _NewDonationScreenState extends State<NewDonationScreen> {
           const SizedBox(height: 12),
           if (_photos.isEmpty)
             InkWell(
-              onTap: _openCamera,
+              onTap: _choosePhotoSource,
               borderRadius: BorderRadius.circular(12),
               child: const GarmentPlaceholder(
                 icon: Icons.add_a_photo_outlined,
@@ -149,9 +250,14 @@ class _NewDonationScreenState extends State<NewDonationScreen> {
                 crossAxisSpacing: 10,
               ),
               itemBuilder: (context, i) => GestureDetector(
-                onTap: () => PhotoStrip.openViewer(context, _photos[i].asset),
+                onTap: () => PhotoStrip.openViewer(
+                  context,
+                  _photos[i].asset ?? '',
+                  bytes: _photos[i].bytes,
+                ),
                 child: GarmentPlaceholder(
                   image: _photos[i].asset,
+                  bytes: _photos[i].bytes,
                   caption: _photos[i].label,
                   height: double.infinity,
                   onRemove: () => setState(() => _photos.removeAt(i)),
@@ -162,7 +268,7 @@ class _NewDonationScreenState extends State<NewDonationScreen> {
           AppButton.secondary(
             label: 'Tirar ou adicionar fotografias',
             icon: Icons.photo_camera_outlined,
-            onPressed: _openCamera,
+            onPressed: _choosePhotoSource,
           ),
           const SizedBox(height: 8),
           const Text(
@@ -209,8 +315,8 @@ class _NewDonationScreenState extends State<NewDonationScreen> {
           ),
           const SizedBox(height: 12),
           const Text(
-            '* Campos obrigatórios. As fotografias são exemplos ilustrativos de uma '
-            'submissão.',
+            '* Campos obrigatórios. As fotografias são enviadas para a equipa '
+            'Nuevé apenas para avaliar a peça.',
             style: AppText.small,
           ),
           const SizedBox(height: 20),
@@ -218,13 +324,6 @@ class _NewDonationScreenState extends State<NewDonationScreen> {
             label: 'Continuar para revisão',
             icon: Icons.arrow_forward,
             onPressed: _continue,
-          ),
-          const SizedBox(height: 8),
-          Center(
-            child: AppButton.text(
-              label: 'Guardar rascunho',
-              onPressed: () => showSimulated(context, 'Guardar rascunho'),
-            ),
           ),
         ],
       ),
@@ -246,11 +345,10 @@ class _SampleGallerySheet extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Câmara (simulada)', style: AppText.section),
+            const Text('Fotografias de exemplo', style: AppText.section),
             const SizedBox(height: 4),
             const Text(
-              'Escolha uma fotografia de exemplo para simular a captura. '
-              'Na versão final abre a câmara do dispositivo.',
+              'Modo de demonstração: escolha uma fotografia de exemplo.',
               style: AppText.small,
             ),
             const SizedBox(height: 12),

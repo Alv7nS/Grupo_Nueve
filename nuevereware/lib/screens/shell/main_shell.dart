@@ -45,7 +45,7 @@ class _MainShellState extends State<MainShell> {
     if (!mounted) return;
     setState(() => _syncing = false);
     if (error != null) {
-      showInfo(context, '$error A mostrar dados de exemplo.');
+      showInfo(context, '$error Puxe para baixo para tentar de novo.');
     }
   }
 

@@ -134,6 +134,18 @@ class MockData {
   static List<PointsEntry> get myPointsHistory =>
       _pointsHistory[currentUser.email] ?? const [];
 
+  /// Substitui o histórico de pontos (vindo de GET /utilizadores/me/pontos).
+  static void setPointsHistory(String email, List<PointsEntry> list) {
+    _pointsHistory[email] = list;
+    notifyChanged();
+  }
+
+  /// Substitui as notificações de um utilizador (geradas a partir das doações reais).
+  static void setNotifications(String email, List<AppNotification> list) {
+    _notifications[email] = list;
+    notifyChanged();
+  }
+
   static List<AppNotification> get myNotifications =>
       _notifications[currentUser.email] ?? const [];
 
@@ -466,7 +478,7 @@ class MockData {
       address: 'Rua de Exemplo, 10',
       postalCode: '1300-001 Lisboa',
       hours: 'Segunda a sexta, 10:00–18:00',
-      distance: '1,2 km',
+      distance: '—',
       lat: 38.7046,
       lng: -9.1772,
       directions: 'Comboio: estação de Alcântara-Mar (5 min a pé). '
@@ -478,7 +490,7 @@ class MockData {
       address: 'Avenida Fictícia, 45',
       postalCode: '1200-002 Lisboa',
       hours: 'Terça a sábado, 11:00–19:00',
-      distance: '2,8 km',
+      distance: '—',
       lat: 38.7071,
       lng: -9.1565,
       directions: 'Comboio: estação de Santos (3 min a pé). Elétrico 25.',
@@ -489,11 +501,77 @@ class MockData {
       address: 'Largo Ilustrativo, 3',
       postalCode: '1200-003 Lisboa',
       hours: 'Todos os dias, 10:00–20:00',
-      distance: '3,5 km',
+      distance: '—',
       lat: 38.7107,
       lng: -9.1424,
       directions: 'Metro: Baixa-Chiado (linhas azul e verde), saída Chiado.',
       contact: '210 000 003 · Exemplo',
+    ),
+    CollectionPoint(
+      name: 'Ponto de recolha · Lumiar',
+      address: 'Alameda de Exemplo, 12',
+      postalCode: '1600-001 Lisboa',
+      hours: 'Segunda a sábado, 09:00–19:00',
+      distance: '—',
+      lat: 38.7724,
+      lng: -9.1605,
+      directions: 'Metro: Lumiar (linha amarela), 4 min a pé.',
+      contact: '210 000 004 · Exemplo',
+    ),
+    CollectionPoint(
+      name: 'Ponto de recolha · Alvalade',
+      address: 'Avenida de Teste, 40',
+      postalCode: '1700-001 Lisboa',
+      hours: 'Segunda a sexta, 10:00–19:00',
+      distance: '—',
+      lat: 38.7532,
+      lng: -9.1443,
+      directions: 'Metro: Alvalade (linha verde), 3 min a pé.',
+      contact: '210 000 005 · Exemplo',
+    ),
+    CollectionPoint(
+      name: 'Ponto de recolha · Parque das Nações',
+      address: 'Passeio de Teste, 21',
+      postalCode: '1990-001 Lisboa',
+      hours: 'Todos os dias, 10:00–21:00',
+      distance: '—',
+      lat: 38.7679,
+      lng: -9.0941,
+      directions: 'Metro: Oriente (linha vermelha) ou comboio: Gare do Oriente.',
+      contact: '210 000 006 · Exemplo',
+    ),
+    CollectionPoint(
+      name: 'Ponto de recolha · Belém',
+      address: 'Rua de Exemplo, 88',
+      postalCode: '1400-001 Lisboa',
+      hours: 'Terça a domingo, 10:00–18:00',
+      distance: '—',
+      lat: 38.6973,
+      lng: -9.2058,
+      directions: 'Elétrico 15 ou comboio: estação de Belém (5 min a pé).',
+      contact: '210 000 007 · Exemplo',
+    ),
+    CollectionPoint(
+      name: 'Ponto de recolha · Amadora',
+      address: 'Rua de Teste, 15',
+      postalCode: '2700-001 Amadora',
+      hours: 'Segunda a sábado, 09:00–19:00',
+      distance: '—',
+      lat: 38.7588,
+      lng: -9.2392,
+      directions: 'Comboio: estação da Amadora (6 min a pé).',
+      contact: '210 000 008 · Exemplo',
+    ),
+    CollectionPoint(
+      name: 'Ponto de recolha · Almada',
+      address: 'Rua de Exemplo, 50',
+      postalCode: '2800-001 Almada',
+      hours: 'Segunda a sábado, 10:00–19:00',
+      distance: '—',
+      lat: 38.6793,
+      lng: -9.1574,
+      directions: 'Metro Sul do Tejo: paragem Almada, ou barco até Cacilhas.',
+      contact: '210 000 009 · Exemplo',
     ),
   ];
 

@@ -234,7 +234,13 @@ class _CartScreenState extends State<CartScreen> {
   }
 
   Widget _storePickup() {
-    final store = MockData.collectionPoints.last;
+    // Levantamento na loja Nuevé (ou no primeiro ponto, se não houver loja)
+    final store = MockData.collectionPoints.firstWhere(
+      (p) => p.name.startsWith('Loja'),
+      orElse: () => MockData.collectionPoints.isNotEmpty
+          ? MockData.collectionPoints.first
+          : MockData.warehouse,
+    );
     return AppCard(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

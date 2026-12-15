@@ -4,6 +4,8 @@ import '../../data/mock_data.dart';
 import '../../models/donation.dart';
 import '../../models/misc_models.dart';
 import '../../routes/app_routes.dart';
+import '../../services/api_client.dart';
+import '../../services/auth_service.dart';
 import '../../services/donation_service.dart';
 import '../../theme/app_text.dart';
 import '../../utils/feedback.dart';
@@ -18,10 +20,51 @@ import '../../widgets/status_badge.dart';
 import '../../widgets/timeline_step.dart';
 
 /// Passo 3: acompanhar um pedido em avaliação (ou ver o motivo da recusa).
-class DonationTrackingScreen extends StatelessWidget {
+class DonationTrackingScreen extends StatefulWidget {
   final Donation donation;
 
   const DonationTrackingScreen({super.key, required this.donation});
+
+  @override
+  State<DonationTrackingScreen> createState() => _DonationTrackingScreenState();
+}
+
+class _DonationTrackingScreenState extends State<DonationTrackingScreen> {
+  late Donation donation = widget.donation;
+  bool _checking = false;
+  DateTime? _checkedAt;
+
+  @override
+  void initState() {
+    super.initState();
+    if (AuthService.isOnline) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _refresh(silent: true));
+    }
+  }
+
+  /// GET /doacoes/:id — se a equipa já aprovou, segue para as instruções.
+  Future<void> _refresh({bool silent = false}) async {
+    setState(() => _checking = true);
+    try {
+      final d = await DonationService.fetchOne(donation);
+      if (!mounted) return;
+      setState(() {
+        donation = d;
+        _checkedAt = DateTime.now();
+      });
+      if (d.status == DonationStatus.approved) {
+        Navigator.pushReplacementNamed(context, AppRoutes.donationApproved, arguments: d);
+      } else if (d.status == DonationStatus.delivered) {
+        Navigator.pushReplacementNamed(context, AppRoutes.deliveryConfirmed, arguments: d);
+      } else if (!silent && d.status == DonationStatus.inReview) {
+        showInfo(context, 'O pedido continua em avaliação.');
+      }
+    } on ApiException catch (e) {
+      if (mounted && !silent) showInfo(context, e.message);
+    } finally {
+      if (mounted) setState(() => _checking = false);
+    }
+  }
 
   List<TimelineItem> get _steps {
     final rejected = donation.status == DonationStatus.rejected;
@@ -48,14 +91,19 @@ class DonationTrackingScreen extends StatelessWidget {
     ];
   }
 
-  /// Demonstração: marca como aprovada (localmente e no servidor).
+  /// Modo de demonstração: marca como aprovada só na app.
   Donation _approveDemo() {
-    final approved = MockData.updateDonation(donation.copyWith(
+    return MockData.updateDonation(donation.copyWith(
       status: DonationStatus.approved,
       statusMessage: 'Consulte as instruções de entrega.',
     ));
-    DonationService.pushStatus(approved); // PATCH /doacoes/:id/estado
-    return approved;
+  }
+
+  String get _lastUpdate {
+    final t = _checkedAt;
+    if (t == null) return 'Submetida: ${donation.submittedAt}';
+    String two(int n) => n.toString().padLeft(2, '0');
+    return 'Última atualização: hoje, ${two(t.hour)}:${two(t.minute)}';
   }
 
   @override
@@ -114,9 +162,16 @@ class DonationTrackingScreen extends StatelessWidget {
             icon: Icons.chat_bubble_outline,
             onPressed: () => showSimulated(context, 'Contacto com a equipa'),
           ),
-          if (!rejected) ...[
+          if (AuthService.isOnline) ...[
             const SizedBox(height: 10),
-            // Atalho de demonstração: permite percorrer o fluxo completo sem backend.
+            AppButton(
+              label: _checking ? 'A verificar…' : 'Atualizar estado',
+              icon: Icons.refresh,
+              onPressed: _checking ? null : () => _refresh(),
+            ),
+          ] else if (!rejected) ...[
+            const SizedBox(height: 10),
+            // Modo de demonstração: permite percorrer o fluxo sem servidor.
             AppButton.text(
               label: 'Simular aprovação pela equipa (demo)',
               expanded: true,
@@ -128,7 +183,7 @@ class DonationTrackingScreen extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 8),
-          const Text('Última atualização: hoje, 09:30 · Exemplo', style: AppText.small),
+          Text(_lastUpdate, style: AppText.small),
         ],
       ),
     );

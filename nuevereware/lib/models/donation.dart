@@ -65,7 +65,8 @@ class Donation {
   final DonationStatus status;
   final String statusMessage;
   final IconData icon;
-  final List<String> photos; // caminhos das fotografias (assets nesta fase)
+  final List<String> photos; // assets/... (exemplo) ou /uploads/... (servidor)
+  final String? qrCode; // código único do QR Code de entrega (após aprovação)
 
   const Donation({
     this.dbId,
@@ -83,6 +84,7 @@ class Donation {
     required this.statusMessage,
     this.icon = Icons.checkroom_outlined,
     this.photos = const [],
+    this.qrCode,
   });
 
   /// Converte o JSON da API (ver API_CONTRATO.md) numa Donation.
@@ -108,12 +110,12 @@ class Donation {
       photos: ((json['fotografias'] as List?) ?? const [])
           .map((e) => e.toString())
           .toList(),
+      qrCode: json['codigo_qr'] == null ? null : asString(json['codigo_qr']),
     );
   }
 
-  /// JSON enviado no POST /doacoes.
-  Map<String, dynamic> toCreateJson(int utilizadorId) => {
-        'utilizador_id': utilizadorId,
+  /// JSON enviado no POST /doacoes (o doador é quem tem sessão iniciada).
+  Map<String, dynamic> toCreateJson() => {
         'categoria': category,
         'estado_peca': condition,
         'tecido': fabric,
@@ -137,6 +139,7 @@ class Donation {
     List<String>? photos,
     String? donorName,
     String? donorEmail,
+    String? qrCode,
   }) {
     return Donation(
       dbId: dbId,
@@ -153,6 +156,7 @@ class Donation {
       status: status ?? this.status,
       statusMessage: statusMessage ?? this.statusMessage,
       icon: icon,
+      qrCode: qrCode ?? this.qrCode,
       photos: photos ?? this.photos,
     );
   }

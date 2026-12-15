@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../routes/app_routes.dart';
+import '../../services/auth_service.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text.dart';
 import 'admin_fabrics_screen.dart';
@@ -25,12 +26,21 @@ class _AdminShellState extends State<AdminShell> {
     AdminFabricsScreen(),
   ];
 
-  void _exit() {
-    if (Navigator.of(context).canPop()) {
-      Navigator.pop(context);
-    } else {
-      Navigator.pushReplacementNamed(context, AppRoutes.login);
-    }
+  /// Terminar sessão do gestor (apaga o token guardado).
+  Future<void> _exit() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Terminar sessão?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Terminar sessão')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await AuthService.logout();
+    if (mounted) AppRoutes.goToLogin(context);
   }
 
   @override
@@ -53,7 +63,7 @@ class _AdminShellState extends State<AdminShell> {
         ),
         actions: [
           IconButton(
-            tooltip: 'Sair da área do gestor',
+            tooltip: 'Terminar sessão',
             icon: const Icon(Icons.logout),
             onPressed: _exit,
           ),
